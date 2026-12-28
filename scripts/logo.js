@@ -23,14 +23,16 @@ function mark(k, x0, base) {
 const word = (t, x, y, size, fill) => `<path transform="translate(${x} ${y}) scale(${size / 100})" d="${T[t].d}" fill="${fill}"/>`;
 const wrap = (w, h, inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(1)} ${h}" role="img" aria-label="Columbia Heights Data">${bg ? `<rect width="100%" height="100%" fill="${bg}"/>` : ''}${inner}</svg>`;
 for (const k of Object.keys(SKINS)) {
-  const s = SKINS[k], base = 108, sz = 50, tw = Math.max(T.Columbia.w, T.Heights.w) * sz / 100;
-  // main: two lines of name, houses to the right, like a street running off the end of the words
-  const m = mark(k, 0, base);
-  const w2 = T['Columbia Heights'].w * .46, dw = T.Data.w * .46;
-  const y = 108, a = word('Columbia Heights', 0, y, 46, s.name) + word('Data', w2 + 11, y, 46, s.data);
-  fs.writeFileSync(`${dir}/logo-${k}.svg`, wrap(w2 + 11 + dw + 18 + m.w + 6, 121, a + mark(k, w2 + 11 + dw + 18, base).svg));
-  const sw = m.w * 1.0;
-  fs.writeFileSync(`${dir}/logo-${k}-stacked.svg`, wrap(tw + 14 + m.w + 6, 160, word('Columbia', 0, 58 - 6, sz, s.name) + word('Heights', 0, 102, sz, s.name) + word('Data', 0, 152, sz, s.data) + mark(k, tw + 14, 152).svg.replace(/^/, `<g transform="translate(${tw + 14} 152) scale(1) translate(${-(tw + 14)} -152)">`) + '</g>'));
+  const s = SKINS[k], base = 108, sz = 50;
+  // The name reads "Columbia HeightsData": no space before Data, only the change of color.
+  const pair = (first, x, y, size) => word(first, x, y, size, s.name) + word('Data', x + T[first].w * size / 100, y, size, s.data);
+  const wide = (first, size) => (T[first].w + T.Data.w) * size / 100;
+  // main: the name on one line, houses to the right, like a street running off the end of the words
+  const m = mark(k, 0, base), w1 = wide('Columbia Heights', 46) + 18;
+  fs.writeFileSync(`${dir}/logo-${k}.svg`, wrap(w1 + m.w + 6, 121, pair('Columbia Heights', 0, 108, 46) + mark(k, w1, base).svg));
+  // stacked: Columbia over HeightsData
+  const w2 = Math.max(T.Columbia.w * sz / 100, wide('Heights', sz)) + 16;
+  fs.writeFileSync(`${dir}/logo-${k}-stacked.svg`, wrap(w2 + m.w + 6, 121, word('Columbia', 0, 57, sz, s.name) + pair('Heights', 0, 108, sz) + mark(k, w2, base).svg));
   fs.writeFileSync(`${dir}/mark-${k}.svg`, wrap(m.w + 12, 116, mark(k, 6, 110).svg));
 }
 // browser-tab icon: three houses and the line, readable at 16 pixels
