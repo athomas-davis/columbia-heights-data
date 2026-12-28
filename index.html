@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Columbia Heights Data</title>
+<meta name="description" content="How Columbia Heights is doing, in numbers anyone can check: safety, streets, trees, housing, businesses and 311, updated from Open Data DC.">
+<meta name="theme-color" content="#45101a">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/hub.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#/"><img src="img/logo-reversed.svg" alt="Columbia Heights Data, home" width="330" height="59"></a>
+    <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="#/">Home</a>
+      <div class="drop"><button aria-expanded="false" aria-controls="topicmenu">Topics <svg viewBox="0 0 12 8" width="11" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div id="topicmenu" class="menu"></div></div>
+      <a href="#/dashboards">Dashboards</a>
+      <a href="#/scorecard">Scorecard</a>
+      <a href="#/about">About the data</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer>
+  <div class="wrap foot">
+    <img src="img/anc1a.png" alt="Advisory Neighborhood Commission 1A" width="84" height="84">
+    <p>Advisory Neighborhood Commission 1A<br>Columbia Heights, Washington, DC<br><a href="https://www.anc1a.org">anc1a.org</a></p>
+    <p>Figures are counted from records DC publishes on <a href="https://opendata.dc.gov">Open Data DC</a>. DC corrects its records after the fact, so totals can change. <a href="#/about">How each figure is counted</a></p>
+  </div>
+</footer>
+<div id="tip" role="status" hidden></div>
+<script src="js/config.js"></script>
+<script src="js/houses.js"></script>
+<script src="js/data.js"></script>
+<script src="js/topics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
