@@ -21,7 +21,7 @@ function mark(k, x0, base) {
     pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.3" fill="${s.paper}" stroke="${s.line}" stroke-width="3"/>`).join('') };
 }
 const word = (t, x, y, size, fill) => `<path transform="translate(${x} ${y}) scale(${size / 100})" d="${T[t].d}" fill="${fill}"/>`;
-const wrap = (w, h, inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(1)} ${h}" role="img" aria-label="Columbia Heights Data">${bg ? `<rect width="100%" height="100%" fill="${bg}"/>` : ''}${inner}</svg>`;
+const wrap = (w, h, inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(1)} ${h}" role="img" aria-label="Columbia Heights Data, Washington, DC">${bg ? `<rect width="100%" height="100%" fill="${bg}"/>` : ''}${inner}</svg>`;
 for (const k of Object.keys(SKINS)) {
   const s = SKINS[k], base = 108, sz = 50;
   // The name reads "Columbia HeightsData": no space before Data, only the change of color.
@@ -29,10 +29,10 @@ for (const k of Object.keys(SKINS)) {
   const wide = (first, size) => (T[first].w + T.Data.w) * size / 100;
   // main: the name on one line, houses to the right, like a street running off the end of the words
   const m = mark(k, 0, base), w1 = wide('Columbia Heights', 46) + 18;
-  fs.writeFileSync(`${dir}/logo-${k}.svg`, wrap(w1 + m.w + 6, 121, pair('Columbia Heights', 0, 108, 46) + mark(k, w1, base).svg));
+  fs.writeFileSync(`${dir}/logo-${k}.svg`, wrap(w1 + m.w + 6, 121, pair('Columbia Heights', 0, 66, 46) + word('Washington, DC', 1, 107, 30, s.name) + mark(k, w1, base).svg));
   // stacked: Columbia over HeightsData
   const w2 = Math.max(T.Columbia.w * sz / 100, wide('Heights', sz)) + 16;
-  fs.writeFileSync(`${dir}/logo-${k}-stacked.svg`, wrap(w2 + m.w + 6, 121, word('Columbia', 0, 57, sz, s.name) + pair('Heights', 0, 108, sz) + mark(k, w2, base).svg));
+  fs.writeFileSync(`${dir}/logo-${k}-stacked.svg`, wrap(w2 + m.w + 6, 158, word('Columbia', 0, 52, sz, s.name) + pair('Heights', 0, 103, sz) + word('Washington, DC', 1, 146, 30, s.name) + mark(k, w2, 146).svg));
   fs.writeFileSync(`${dir}/mark-${k}.svg`, wrap(m.w + 12, 116, mark(k, 6, 110).svg));
 }
 // browser-tab icon: three houses and the line, readable at 16 pixels
