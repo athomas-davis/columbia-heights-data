@@ -258,7 +258,7 @@
       },
       streets: async function (y) {
         var r = await Promise.all([load.crashes(y), load.crashes(y - 1), Date.now() >= starts(y)[12] ? starts(y)[12] : once('xmax', function () { return newest(cfg.layers.crashes, 'REPORTDATE'); })]);
-        var s = series(r[0], r[1], y, r[2]), add = function (rs, k) { return rs.reduce(function (t, q) { return t + q[k]; }, 0); };
+        var s = series(r[0], r[1], y, wholeDay(r[2])), add = function (rs, k) { return rs.reduce(function (t, q) { return t + q[k]; }, 0); };
         var pair = function (k) { return { n: add(s.cur, k), prior: add(s.old, k) }; };
         s.out.hurt = [['People in vehicles', 'car'], ['People walking', 'ped'], ['People biking', 'bike']].map(function (a) { return Object.assign({ name: a[0] }, pair(a[1])); });
         s.out.injured = { n: 0, prior: 0 }; s.out.hurt.forEach(function (h) { s.out.injured.n += h.n; s.out.injured.prior += h.prior; });
