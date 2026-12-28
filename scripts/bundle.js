@@ -1,7 +1,7 @@
 /* Packs the whole site into one HTML file you can double-click.  node scripts/bundle.js out.html */
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
-const read = f => fs.readFileSync(path.join(root, f)), type = { '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-const uri = f => 'data:' + type[path.extname(f)] + ';base64,' + read(f).toString('base64');
+const read = f => fs.readFileSync(path.join(root, f.split('?')[0])), type = { '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const uri = f => 'data:' + type[path.extname(f.split('?')[0])] + ';base64,' + read(f).toString('base64');
 let h = read('index.html').toString();
 h = h.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => '<style>' + read(f).toString().replace(/url\("\.\.\/([^"]+)"\)/g, (_, u) => 'url("' + uri(u) + '")') + '</style>');
 h = h.replace(/<script src="([^"]+)"><\/script>/g, (_, f) => '<script>' + read(f).toString().replace(/<\/script/gi, '<\\/script') + '</script>');
