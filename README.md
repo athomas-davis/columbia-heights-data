@@ -1,6 +1,6 @@
 # Columbia Heights Data
 
-A front door to neighborhood data for Columbia Heights: eight topics counted live from Open Data DC, a scorecard, and links to the 311, Clean and Green and Community Safety dashboards. Plain HTML, CSS and JavaScript. There is nothing to build.
+A front door to neighborhood data for Columbia Heights: ten topics, mostly counted live from Open Data DC, a scorecard, and links to the 311, Clean and Green and Community Safety dashboards. Plain HTML, CSS and JavaScript. There is nothing to build.
 
 ## Put it online
 1. Copy everything here into a GitHub repository.
@@ -14,6 +14,10 @@ A front door to neighborhood data for Columbia Heights: eight topics counted liv
 | Topic names, colors, icons, notes, sources | `js/topics.js` |
 | Dashboard links, page text | `js/app.js` (`BOARDS`, `home`, `about`) |
 | How a figure is counted | `js/data.js` |
+| Overdose and homelessness counts, copied in by hand | `js/config.js` (`overdose`, `homeless`), then update `checked` |
+| Commissioners, by term | `js/config.js` (`terms`) |
+| Languages in the menu | `js/config.js` (`languages`). Google Translate loads only after a visitor picks one |
+| Feedback form on or off | `js/config.js` (`showFeedback`) |
 | Logo | `img/`. `scripts/logo.js` redraws it |
 
 `node scripts/bundle.js out.html` packs the site into a single file.
@@ -22,6 +26,9 @@ A front door to neighborhood data for Columbia Heights: eight topics counted liv
 - A record is in the neighborhood if its point is inside, or on the edge of, the ten ANC 1A districts. Crime uses MPD's own ANC label. Business licenses use DC's ANC label. Bike lanes use DDOT's.
 - Totals are added up from downloaded records. DC's server can count inside an outline, but it gave three different answers to the same crime question.
 - Each year is compared with the same dates a year earlier, up to the newest record posted.
+- "All of DC" uses the same records and dates, without the neighborhood outline.
+- A 311 request is on time if DC closed it by the due date DC set. Duplicates, canceled and transferred requests are left out.
+- Adult health figures are CDC PLACES estimates by census tract, weighted by how much of each tract's population lives inside the neighborhood.
 - In January the site stays on the year just ended.
 - Tree cover is added up from census blocks, because DC's by-district tree cover table uses the pre-2023 districts.
 

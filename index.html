@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Columbia Heights Data</title>
 <meta name="description" content="How Columbia Heights is doing, in numbers anyone can check: safety, streets, trees, housing, businesses and 311, updated from Open Data DC.">
-<meta name="theme-color" content="#45101a">
+<meta name="theme-color" content="#161d38">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/hub.css?v=2">
+<link rel="stylesheet" href="css/hub.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#/"><img src="img/logo-reversed.svg?v=3" alt="Columbia Heights Data, Washington, DC, home" width="330" height="57"></a>
+    <a class="brand notranslate" translate="no" href="#/"><img src="img/logo-reversed.svg?v=4" alt="Columbia Heights Data, Washington, DC, home" width="330" height="57"></a>
     <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="#/">Home</a>
       <div class="drop"><button aria-expanded="false" aria-controls="topicmenu">Topics <svg viewBox="0 0 12 8" width="11" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div id="topicmenu" class="menu"></div></div>
       <a href="#/dashboards">Dashboards</a>
       <a href="#/scorecard">Scorecard</a>
-      <a href="#/about">About the data</a>
+      <a href="#/about">About</a>
+      <a href="#/questions">Questions</a>
+      <div class="drop lang"><button aria-expanded="false" aria-controls="langmenu"><svg viewBox="0 0 24 24" width="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c6 5.500 6 13.500 0 19M12 2.500c-6 5.500-6 13.500 0 19"/></svg> <span id="langname">Language</span></button><div id="langmenu" class="menu notranslate" translate="no"></div></div>
     </nav>
   </div>
 </header>
@@ -33,11 +35,13 @@
     <p>Figures are counted from records DC publishes on <a href="https://opendata.dc.gov">Open Data DC</a>. DC corrects its records after the fact, so totals can change. <a href="#/about">How each figure is counted</a></p>
   </div>
 </footer>
+<div id="gt" hidden></div>
 <div id="tip" role="status" hidden></div>
-<script src="js/config.js"></script>
-<script src="js/houses.js"></script>
-<script src="js/data.js"></script>
-<script src="js/topics.js"></script>
-<script src="js/app.js"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/houses.js?v=5"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/topics.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/language.js?v=5"></script>
 </body>
 </html>

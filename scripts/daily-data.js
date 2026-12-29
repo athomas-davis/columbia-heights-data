@@ -1,7 +1,7 @@
 /* Counts every figure and saves data/saved.json, so the page opens instantly.  node scripts/daily-data.js */
 const fs = require('fs'), path = require('path'), cfg = require('../js/config.js'), D = require('../js/data.js');
 (async () => {
-  const api = D.make(Object.assign({}, cfg, { timeoutMs: 45000, tries: 8 })), now = new Date().getFullYear(), S = {};
+  const api = D.make(Object.assign({}, cfg, { timeoutMs: 45000, tries: 8, slow: true })), now = new Date().getFullYear(), S = {};
   const smds = (await api.start()).map(s => ({ id: s.id, feature: s.feature }));
   for (let y = now; y >= Math.max(cfg.firstYear, now - 1); y--) {
     const r = await api.build(y), bad = Object.keys(r.errors);

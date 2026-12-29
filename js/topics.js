@@ -13,7 +13,7 @@
   var pair = function (t, a, y) { return whole(t, y, moved(a.n, a.prior, y)); };
   var OD = 'https://opendata.dc.gov/search?q=';
   var T = {
-    safer: { name: 'Safety', color: '#26303b', unit: ['reported crime', 'reported crimes'], ask: 'Crimes reported to police in Columbia Heights',
+    safer: { name: 'Safety', color: '#1e2747', unit: ['reported crime', 'reported crimes'], ask: 'Crimes reported to police in Columbia Heights',
       icon: P('<path d="M24 5l15 5v12c0 10-6.5 17-15 21C15.5 39 9 32 9 22V10z"/><path d="M17 23.500l5 5 9.5-10"/>'),
       head: ['Offense', 'Reports'], partsTitle: 'By offense', fact: function (t) { return num(t.n) + ' reported crimes'; },
       facts: function (t, y) { return [['Violent crimes', num(t.violent.n), pair(t, t.violent, y) + '. Homicide, sexual abuse, robbery, and assault with a dangerous weapon.'], ['Property crimes', num(t.property.n), pair(t, t.property, y) + '. Theft, burglary, stolen vehicles, and arson.']]
@@ -36,11 +36,12 @@
       facts: function (t) { return [['Street trees standing', num(t.standing), num(t.species) + ' kinds'], ['Trees in poor condition or dead', num((t.condition.Poor || 0) + (t.condition.Dead || 0)), num(t.condition.Dead || 0) + ' of them recorded as dead'], ['Ground shaded by trees', t.canopy.pct + '%', 'Measured in 2020. It was ' + t.canopy.pct15 + '% in 2015.' + (t.canopy.city ? ' All of DC: ' + t.canopy.city + '%.' : '')], ['Parks and plazas', num(t.parks.length), esc(t.parks.map(function (p) { return p.name; }).slice(0, 3).join(', ')) + ' and others']]; },
       map: { title: 'Tree cover by district, 2020', values: function (t) { return t.canopy.smd; }, unit: '%', label: 'Tree cover', note: 'Share of each district’s ground that sits under tree leaves, added up from DC’s census-block measurements. DC’s ready-made district table still uses the old district lines, so it is not used here.' },
       note: ['Planting happens mostly from October to April, so summer months are near zero.', 'Tree cover comes from aerial measurement and is only updated every several years. The street tree list covers trees DC looks after, not trees in yards.'], source: ['DDOT Urban Forestry Division, Street Trees and Urban Tree Canopy', OD + 'urban%20forestry%20street%20trees'], board: ['Open the Clean and Green dashboard', 'https://athomas-davis.github.io/ANC1A-clean-green/'] },
-    services: { name: 'City services', color: '#b9551f', unit: ['311 request', '311 requests'], ask: 'What neighbors ask DC for through 311, and what is overdue',
+    services: { name: 'City services', color: '#147573', unit: ['311 request', '311 requests'], ask: 'What neighbors ask DC for through 311, and what is overdue',
       icon: P('<path d="M7 9h34v23H24l-9 9v-9H7z"/><path d="M14 17h20M14 24h13"/>'),
       head: ['Request type', 'Requests'], partsTitle: 'The most common requests', fact: function (t) { return num(t.overdue) + ' requests past due'; },
-      facts: function (t) { return [['Open and past due today', num(t.overdue), 'Requests made this calendar year or last. DC sets each due date.'], ['Past due by more than a year', num(t.overYear), ''], ['Open today', num(t.open), '']]; },
-      note: ['Every request is counted once, on the day it was made, including ones DC later closed as duplicates.', 'The 311 dashboard has each request on a map, how long agencies take, and a grade for every district.'], source: ['DC 311, City Service Requests', OD + '311%20city%20service%20requests'], board: ['Open the 311 dashboard', 'https://athomas-davis.github.io/anc1A-311/'] },
+      facts: function (t) { return [].concat(t.ontime && t.ontime.due ? [['Finished by DC’s due date', pct(t.ontime.met, t.ontime.due), (t.ontime.dueP ? pct(t.ontime.metP, t.ontime.dueP) + ' a year earlier. ' : '') + (t.ontime.city ? 'All of DC: ' + pct(t.ontime.city.met, t.ontime.city.due) + '.' : '')]] : [], [['Open and past due today', num(t.overdue), 'Requests made this calendar year or last. DC sets each due date.'], ['Past due by more than a year', num(t.overYear), ''], ['Open today', num(t.open), '']]); },
+      ontime: true,
+      note: ['“Finished by DC’s due date” covers requests made this year whose due date has passed. DC sets a due date for each kind of request, and marks a request closed when the agency says so, which does not always mean the problem was fixed. Duplicates and canceled requests are left out of that share.', 'Every request is counted once, on the day it was made, including ones DC later closed as duplicates.', 'The 311 dashboard has each request on a map, how long agencies take, and a grade for every district.'], source: ['DC 311, City Service Requests', OD + '311%20city%20service%20requests'], board: ['Open the 311 dashboard', 'https://athomas-davis.github.io/anc1A-311/'] },
     housing: { name: 'Housing', color: '#5c3350', unit: ['building permit', 'building permits'], ask: 'Building permits, affordable homes and vacant buildings',
       icon: P('<path d="M6 42V18l8-7 8 7v24M22 42V12h20v30M4 42h40"/><path d="M12 42v-9h4v9M12 24h4M28 19h3M34 19h3M28 27h3M34 27h3M30 42v-8h5v8"/>'),
       head: ['Permit', 'Issued'], partsTitle: 'By kind of permit', fact: function (t) { return num(t.done) + ' affordable homes finished since 2015'; },
@@ -54,25 +55,44 @@
       map: { title: 'Active business licenses by district', values: function (t) { return t.activeSmd; }, label: 'Active licenses' },
       extra: { title: 'Active licenses by kind of business', key: 'kinds', head: ['Kind of business', 'Active'], single: true },
       note: ['“New” means the first time a license was issued. A business can hold more than one license, and some licensed businesses have no storefront.', 'New licenses are not the same as growth, because this count does not subtract businesses that closed.'], source: ['Department of Licensing and Consumer Protection, Basic Business Licenses; Alcoholic Beverage and Cannabis Administration, Liquor Licenses', OD + 'basic%20business%20licenses'] },
+    health: { name: 'Health', color: '#922f67', ask: 'Overdoses, mental health and access to care',
+      icon: P('<path d="M24 41C12 32 6 25 6 17.500A9.500 9.500 0 0 1 24 13a9.500 9.500 0 0 1 18 4.500C42 25 36 32 24 41z"/><path d="M11 25h7l3-6 5 11 3-5h8"/>'),
+      fact: function () { return num(CH_CFG.overdose.nonfatal[0][1]) + ' non-fatal overdoses in a year'; }, page: 'health',
+      note: ['Overdose counts are DC Health’s, for its own “Columbia Heights” and “South Columbia Heights” planning areas. Together those areas take in 98% of the residents of ANC 1A, plus about 8,500 people just outside it. Overdoses are counted where they happened, not where the person lives, and only when 911 was called. DC Health hides counts from 1 to 5 to protect privacy.', 'The survey figures are estimates. CDC models them for each census tract from a national health survey, and this site averages the tracts by how many adults live inside the neighborhood. Small gaps between Columbia Heights and DC may not be real differences.', 'We found no neighborhood figures for: people served by the Department of Behavioral Health, its Community Response Team’s calls, and most Fire and EMS medical calls.'],
+      source: ['DC Health, Opioid Overdose Dashboard; CDC PLACES', 'https://dchealth.dc.gov/page/data-dashboards'] },
+    homeless: { name: 'Homelessness', color: '#2c5da8', ask: 'How many people are without a home, and how many struggle to pay for one',
+      icon: P('<path d="M6 40L24 9l18 31zM24 9l3-4M24 9l-3-4"/><path d="M24 22l-8 18h16z"/>'),
+      fact: function () { return num(CH_CFG.homeless.total) + ' people across DC'; }, page: 'homeless',
+      note: ['DC counts people who are homeless on one night each winter and reports one total for the whole city. We found no neighborhood or ward figure, so none is shown here.', 'A snow emergency limited the 2026 street count. DC estimated the number of people outside from that night’s results, meal programs, drop-in centers and a statistical model.', 'DC’s online list of homeless services still includes a program that has closed, so it is not repeated here. The hotline has current information.'],
+      source: ['The Community Partnership for the Prevention of Homelessness; Deputy Mayor for Health and Human Services; CDC PLACES', 'https://community-partnership.org/homelessness-in-dc/'] },
     community: { name: 'Community', color: '#2c5c74', ask: 'Schools, clinics, groceries and other places people rely on',
       icon: P('<circle cx="16" cy="15" r="6"/><circle cx="34" cy="18" r="4.5"/><path d="M5 40c0-9 4-14 11-14s11 5 11 14M30 28c1-.700 2.5-1 4-1 6 0 9 4 9 11"/>'),
       fact: function (t) { return num(t.people) + ' residents'; }, places: true,
       note: ['Lists come from several DC agencies and are updated on different schedules, so a place that just opened or closed may be wrong here.', 'Residents and homes are from the 2020 Census, adding up every census block centered inside the neighborhood.'], source: ['Open Data DC and the U.S. Census Bureau', 'https://opendata.dc.gov'] }
   };
+  function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : 'No data'; }
+  // how the same count moved across the whole city
+  function change(c) { if (!c || !c.prior) return ''; var d = c.n - c.prior, p = Math.round(Math.abs(d) / c.prior * 100); return p < 1 ? 'about level' : (d > 0 ? 'up ' : 'down ') + p + '%'; }
+  function wide(k, t, y, people) {
+    if (!t.city || !t.city.prior) return '';
+    var u = T[k].unit[1], share = t.n / t.city.n * 100, f = function (v) { return v >= 10 ? Math.round(v) : v.toFixed(1); };
+    return 'Across all of DC, ' + u + ' are ' + change(t.city) + ' over the same dates (' + num(t.city.n) + ', from ' + num(t.city.prior) + ').' + (people ? ' Columbia Heights has ' + f(people / CH_CFG.dcPeople * 100) + '% of DC’s residents and ' + f(share) + '% of its ' + u + '.' : '');
+  }
   function block(b) { return String(b).replace(/ BLOCK OF /, ' block of ').replace(/STREET/, 'Street').replace(/AVENUE/, 'Avenue').replace(/ROAD/, 'Road').replace(/PLACE/, 'Place').replace(/ - /, '–').replace(/(\d)(ST|ND|RD|TH)\b/, function (m, a, c) { return a + c.toLowerCase(); }); }
   function day(t) { return new Date(t).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' }); }
 
   // one sentence about the biggest move inside a topic, written from the numbers
   function story(k, t, y) {
-    var c = T[k], big = (t[c.parts || 'parts'] || []).map(function (p) { return { name: p.name, d: p.n - p.prior, n: p.n, p: p.prior }; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); })[0];
+    var c = T[k], big = (t[c.parts || 'parts'] || []).filter(function (p) { return p.prior; /* a type with none last year is usually a new name, not a change */ }).map(function (p) { return { name: p.name, d: p.n - p.prior, n: p.n, p: p.prior }; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); })[0];
     var d = t.n - t.prior, pc = t.prior ? Math.round(Math.abs(d) / t.prior * 100) : 0, u = c.unit[1];
     var U = u.charAt(0).toUpperCase() + u.slice(1);
     var head = !d || pc < 2 ? U + ' are about level with ' + (y - 1) : U + ' are ' + (d > 0 ? 'up ' : 'down ') + pc + '%';
     var body = num(t.n) + ' this year, compared with ' + num(t.prior) + (t.whole ? ' in ' : ' by this point in ') + (y - 1) + '.';
     if (t.whole) body = body.replace('this year', 'in ' + y);
     if (k === 'streets') body += ' ' + num(t.injured.n) + ' people were hurt, compared with ' + num(t.injured.prior) + '.';
-    else if (k !== 'greener' && big && big.d) body += ' Biggest change: ' + big.name.charAt(0).toLowerCase() + big.name.slice(1) + ', from ' + num(big.p) + ' to ' + num(big.n) + '.';
+    else if (k !== 'greener' && big && big.d) body += ' Biggest change: ' + (/[A-Z]/.test(big.name.slice(1)) ? big.name : big.name.toLowerCase()) + ', from ' + num(big.p) + ' to ' + num(big.n) + '.';
+    if (change(t.city)) body += ' All of DC: ' + change(t.city) + '.';
     return { head: head, body: body, size: pc };
   }
-  root.CHTopics = { T: T, moved: moved, line: M, story: story, num: num, esc: esc, day: day };
+  root.CHTopics = { T: T, moved: moved, line: M, story: story, wide: wide, change: change, pct: pct, num: num, esc: esc, day: day };
 })(window);

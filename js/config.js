@@ -29,6 +29,7 @@
       bikelanes: 'DCGIS_DATA/Transportation_Bikes_Trails_WebMercator/MapServer/2',
       bus: 'DCGIS_DATA/Transportation_Rail_Bus_WebMercator/MapServer/53',
       cans: 'DCGIS_DATA/Public_Service_WebMercator/MapServer/10',
+      addresses: 'DCGIS_DATA/Location_WebMercator/MapServer/0',
       census: 'DCGIS_DATA/Demographic_WebMercator/MapServer/0',
       parks: 'DCGIS_DATA/Recreation_WebMercator/MapServer/9',
       recreation: 'DCGIS_DATA/Recreation_WebMercator/MapServer/4',
@@ -51,6 +52,43 @@
     offenses: {
       'THEFT/OTHER': 'Theft', 'THEFT F/AUTO': 'Theft from a vehicle', 'MOTOR VEHICLE THEFT': 'Stolen vehicle', 'BURGLARY': 'Burglary', 'ARSON': 'Arson',
       'ROBBERY': 'Robbery', 'ASSAULT W/DANGEROUS WEAPON': 'Assault with a dangerous weapon', 'SEX ABUSE': 'Sexual abuse', 'HOMICIDE': 'Homicide'
+    },
+    dcPeople: 689545,           // 2020 Census, for "share of DC" comparisons
+    feedback: '1A06@anc.dc.gov',
+    showFeedback: false,        // true brings back the "Tell us how we're doing" band
+
+    // ---- languages offered, the same ones as anc1a.org ----
+    languages: [['es', 'Español', 'Spanish'], ['am', 'አማርኛ', 'Amharic'], ['zh-CN', '简体中文', 'Chinese, Simplified'], ['zh-TW', '繁體中文', 'Chinese, Traditional'], ['fr', 'Français', 'French'], ['ko', '한국어', 'Korean'], ['vi', 'Tiếng Việt', 'Vietnamese'], ['ar', 'العربية', 'Arabic'], ['tl', 'Filipino', 'Tagalog']],
+
+    // ---- commissioners. The latest term that has started is used automatically. ----
+    terms: [
+      { starts: '2025-01-02T12:00:00-05:00', seats: { '1A01': 'Jaspal Bhatia', '1A02': 'Dieter Lehmann Morales', '1A03': 'Carlo Perri', '1A04': 'Jeremy Sherman', '1A05': 'Christine Miller', '1A06': 'Anthony Thomas-Davis', '1A07': 'Shane McCarthy', '1A08': 'Shira Davidson', '1A09': 'Daniella Kelley', '1A10': 'Billy Easley II' } },
+      { starts: '2027-01-02T12:00:00-05:00', seats: { '1A01': 'Jaspal Bhatia', '1A02': 'Alex Shapero', '1A03': 'Joseph Schmitt', '1A04': 'Jeremy Sherman', '1A05': 'Christine Miller', '1A06': 'Anthony Thomas-Davis', '1A07': 'Shane McCarthy', '1A08': 'Shira Davidson', '1A09': 'Daniella Kelley', '1A10': 'Vida Rangel' } }
+    ],
+
+    // ---- typed in by hand ----
+    // DC shows these on web pages and PDFs, with no file a site can read. Update them here,
+    // and change "checked", after looking at each source again.
+    overdose: {
+      checked: '2026-12-28', posted: 'December 21, 2026',
+      source: 'https://dataviz1.dc.gov/t/OCTO/views/DCHealthLiveLongDCDashboardFinal/OpioidGeography',
+      latest: 'December 2025 to November 2026', year: '2025',
+      nonfatal: [['Columbia Heights', 295, 303], ['South Columbia Heights', 16, 36], ['All of DC', 4357, 6117]],
+      rank: 'fourth-highest of DC Health’s neighborhoods',
+      fatalSpan: 'October 2025 to September 2026', fatal: [['Columbia Heights', 7, '1 to 5'], ['All of DC', 224, 232]]
+    },
+    homeless: {
+      checked: '2026-12-28', night: 'February 4, 2026', total: 5363, prior: 5138,
+      rows: [['In emergency shelter', 3481], ['In transitional housing', 1164], ['Outside, estimated', 718]],
+      families: 533, inFamilies: 1574, source: 'https://community-partnership.org/homelessness-in-dc/',
+      clearings: 112, clearingsYear: 2025, clearingsHere: 0,
+      clearingsSource: 'https://dmhhs.dc.gov/page/encampments'
+    },
+    // CDC's estimates for every census tract: [code, wording]
+    places: 'https://data.cdc.gov/resource/cwsq-ngmh.json',
+    estimates: {
+      health: [['DEPRESSION', 'Ever told they have depression'], ['MHLTH', 'Poor mental health on 14 or more days a month'], ['BINGE', 'Binge drinking'], ['LONELINESS', 'Feel lonely'], ['ACCESS2', 'No health insurance, ages 18 to 64'], ['FOODINSECU', 'Food insecurity'], ['CSMOKING', 'Smoke cigarettes'], ['CASTHMA', 'Have asthma'], ['BPHIGH', 'High blood pressure'], ['DIABETES', 'Have diabetes']],
+      homeless: [['HOUSINSECU', 'Housing insecurity in the past year'], ['SHUTUTILITY', 'Threatened with a utility shutoff in the past year'], ['FOODSTAMP', 'Received food stamps in the past year']]
     },
     violent: ['ROBBERY', 'ASSAULT W/DANGEROUS WEAPON', 'SEX ABUSE', 'HOMICIDE']
   };

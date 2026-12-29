@@ -2,17 +2,19 @@
  * text.json holds the wordmark's letter outlines, so the files need no font installed. */
 const fs = require('fs'), path = require('path'), { house } = require('../js/houses.js');
 const T = JSON.parse(fs.readFileSync(process.argv[2])), dir = path.join(__dirname, '../img');
+// Brand guide colors. "houses" lists the seven houses left to right.
+const N = '#1e2747', W = '#fff';
 const SKINS = {
-  color: { a: '#7a1f2b', b: '#7a1f2b', c: '#c8632f', name: '#7a1f2b', data: '#b9551f', line: '#26303b', paper: '#fff' },
-  reversed: { a: '#fff', b: '#fff', c: '#f0975c', name: '#fff', data: '#ffd685', line: '#ffd685', paper: '#45101a' },
-  ink: { a: '#26303b', b: '#26303b', c: '#26303b', name: '#26303b', data: '#26303b', line: '#26303b', paper: '#fff' }
+  color: { houses: [N, '#1c8c8a', N, '#922f67', '#d2553a', N, '#1c8c8a'], name: N, data: '#c4472c', line: '#f0a83a', paper: W },
+  reversed: { houses: [W, '#4fb5b1', W, '#d06fa6', '#ea7358', W, '#4fb5b1'], name: W, data: '#f0a83a', line: '#f0a83a', paper: '#161d38' },
+  ink: { houses: Array(7).fill(N), name: N, data: N, line: N, paper: W }
 };
-// kind, width, height. The fifth house carries the accent color.
+// kind, width, height.
 const ROW = [['cottage', 26, 34], ['cornice', 25, 52], ['gable', 26, 66], ['flats', 30, 50], ['turret', 29, 86], ['mansard', 27, 62], ['cornice', 25, 76]];
 function mark(k, x0, base) {
   const s = SKINS[k]; let x = x0, houses = '', pts = [];
   ROW.forEach(([kind, w, h], i) => {
-    const fill = i === 4 ? s.c : s.a;
+    const fill = s.houses[i];
     houses += house(kind, x, w, h, base, { fill, stroke: fill, sw: .6, win: s.paper, detail: s.paper, floor: 17 });
     pts.push([x + (kind === 'turret' ? w * .25 : w / 2), base - h - 13]); x += w + 2.5;
   });
@@ -37,5 +39,5 @@ for (const k of Object.keys(SKINS)) {
 }
 // browser-tab icon: three houses and the line, readable at 16 pixels
 const s = SKINS.color; let ic = '';
-[['gable', 6, 17, 30], ['turret', 24, 18, 44], ['cornice', 43, 15, 24]].forEach(([kd, x, w, h], i) => { const f = i === 1 ? '#f0975c' : '#fff'; ic += house(kd, x, w, h, 58, { fill: f, stroke: f, sw: .5, win: '#7a1f2b', detail: f, floor: 14 }); });
-fs.writeFileSync(`${dir}/favicon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#7a1f2b"/>${ic}</svg>`);
+[['gable', 6, 17, 30], ['turret', 24, 18, 44], ['cornice', 43, 15, 24]].forEach(([kd, x, w, h], i) => { const f = i === 1 ? '#f0a83a' : '#fff'; ic += house(kd, x, w, h, 58, { fill: f, stroke: f, sw: .5, win: '#1e2747', detail: f, floor: 14 }); });
+fs.writeFileSync(`${dir}/favicon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#1e2747"/>${ic}</svg>`);
