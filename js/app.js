@@ -125,7 +125,7 @@
   }
   var BOARDS = [
     ['a', 'DC 311 Requests dashboard', 'Every 311 request on a map, what is overdue, how agencies do, and grades for each agency and district.', 'https://dc311.columbiaheightsdata.com/'],
-    ['b', 'Clean and Green dashboard', 'Cleanup requests, adopted blocks, and a place to plan a volunteer cleanup.', 'https://athomas-davis.github.io/ANC1A-clean-green/'],
+    ['b', 'Clean and Green dashboard', 'Cleanup requests, adopted blocks, and a place to plan a volunteer cleanup.', 'https://cleanandgreen.columbiaheightsdata.com/'],
     ['d', 'Public Safety dashboard', 'Reported crimes on a map, when they happen, trends since 2018, crashes, and who to call.', 'https://publicsafety.columbiaheightsdata.com/'],
     ['e', 'Neighborhood Profile', 'Who lives here, what they earn, what it costs to live here, and what has changed, from the Census.', 'https://community.columbiaheightsdata.com/'],
     ['f', 'Housing dashboard', 'Zoning maps, rents and sale prices, rent control, code violations, evictions, and affordable homes.', 'https://housing.columbiaheightsdata.com/'],
