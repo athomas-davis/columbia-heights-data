@@ -101,6 +101,7 @@
 
   // ---- pictures on the dashboard cards ----
   function scene(kind) {
+    if (kind === 'f') return '<img src="img/card-housing.svg?v=1" alt="" width="400" height="240">';
     if (kind === 'd') return '<img src="img/card-safety.svg?v=1" alt="" width="400" height="240">';
     var sky = { a: '#f8c96f', b: '#cfe0c4', c: '#e6dbe6', e: '#f0d3e1' }[kind], g = '', x = 0, ks = { a: ['gable', 'turret', 'cornice', 'mansard', 'porch', 'turret'], b: ['cornice', 'gable', 'turret'], c: [], e: [] }[kind];
     var st = function (i) { return { fill: ['#1c8c8a', '#d2553a', '#fffaf0', '#922f67', '#fffaf0', '#1c8c8a'][i], stroke: '#1e2747', sw: 2, win: i === 2 || i === 4 ? '#c9d3e6' : '#f8c96f', winStroke: 1, door: i === 2 || i === 4 ? '#d2553a' : '#1e2747', roof: '#1e2747', floor: 34 }; };
@@ -127,6 +128,7 @@
     ['b', 'Clean and Green dashboard', 'Cleanup requests, adopted blocks, and a place to plan a volunteer cleanup.', 'https://athomas-davis.github.io/ANC1A-clean-green/'],
     ['d', 'Public Safety dashboard', 'Reported crimes on a map, when they happen, trends since 2018, crashes, and who to call.', 'https://publicsafety.columbiaheightsdata.com/'],
     ['e', 'Neighborhood Profile', 'Who lives here, what they earn, what it costs to live here, and what has changed, from the Census.', 'https://community.columbiaheightsdata.com/'],
+    ['f', 'Housing dashboard', 'Zoning maps, rents and sale prices, rent control, code violations, evictions, and affordable homes.', 'https://athomas-davis.github.io/columbia-heights-housing/'],
     ['c', 'Neighborhood scorecard', 'Every measure on this site in one table, this year beside last year.', '#/scorecard']];
   function boards() { return '<ul class="cards">' + BOARDS.map(function (b) { return '<li><a class="board" href="' + b[3] + '"><span class="pic">' + scene(b[0]) + '</span><span class="plate"><b>' + b[1] + '</b><span>' + b[2] + '</span></span></a></li>'; }).join('') + '</ul>'; }
 
