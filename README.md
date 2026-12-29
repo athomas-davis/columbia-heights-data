@@ -1,6 +1,6 @@
 # Columbia Heights Data
 
-A front door to neighborhood data for Columbia Heights: ten topics, mostly counted live from Open Data DC, a scorecard, and links to the 311, Clean and Green and Community Safety dashboards. Plain HTML, CSS and JavaScript. There is nothing to build.
+A front door to neighborhood data for Columbia Heights: ten topics, mostly counted live from Open Data DC, a scorecard, and links to the 311, Clean and Green and Public Safety dashboards. Plain HTML, CSS and JavaScript. There is nothing to build.
 
 ## Put it online
 1. Copy everything here into a GitHub repository.

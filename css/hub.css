@@ -40,7 +40,7 @@ nav a:hover,.drop>button:hover{background:#ffffff1f}nav a[aria-current]{box-shad
 .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 24px;margin-top:36px;list-style:none;padding:0}
 .cards li{flex:0 0 calc((100% - 48px)/3)}
 .board{display:block;text-decoration:none;color:var(--ink);position:relative;padding-bottom:0}
-.board .pic{display:block;line-height:0;overflow:hidden}.board .pic svg{width:100%;height:auto;display:block}
+.board .pic{display:block;line-height:0;overflow:hidden}.board .pic svg,.board .pic img{width:100%;height:auto;display:block}
 .board .plate{display:block;background:#fff;border:2px solid var(--navy);margin:-34px 12px 0;padding:16px 17px 18px;position:relative;min-height:168px}
 .board b{font-size:22px;line-height:1.15;display:block;font-weight:800;color:var(--navy)}.board .plate span{display:block;margin-top:8px;font-size:16.5px;line-height:1.42}.board:hover b{text-decoration:underline;text-decoration-thickness:3px}
 /* neighborhood band */
