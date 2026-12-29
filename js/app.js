@@ -125,8 +125,8 @@
   var BOARDS = [
     ['a', '311 request dashboard', 'Every 311 request on a map, what is overdue, how agencies do, and a grade for each district.', 'https://athomas-davis.github.io/anc1A-311/'],
     ['b', 'Clean and Green dashboard', 'Cleanup requests, adopted blocks, and a place to plan a volunteer cleanup.', 'https://athomas-davis.github.io/ANC1A-clean-green/'],
-    ['d', 'Public Safety dashboard', 'Reported crimes on a map, when they happen, trends since 2018, crashes, and who to call.', 'https://athomas-davis.github.io/ANC1A-community-safety/'],
-    ['e', 'Neighborhood Profile', 'Who lives here, what they earn, what it costs to live here, and what has changed, from the Census.', 'https://athomas-davis.github.io/columbia-heights-profile/'],
+    ['d', 'Public Safety dashboard', 'Reported crimes on a map, when they happen, trends since 2018, crashes, and who to call.', 'https://publicsafety.columbiaheightsdata.com/'],
+    ['e', 'Neighborhood Profile', 'Who lives here, what they earn, what it costs to live here, and what has changed, from the Census.', 'https://community.columbiaheightsdata.com/'],
     ['c', 'Neighborhood scorecard', 'Every measure on this site in one table, this year beside last year.', '#/scorecard']];
   function boards() { return '<ul class="cards">' + BOARDS.map(function (b) { return '<li><a class="board" href="' + b[3] + '"><span class="pic">' + scene(b[0]) + '</span><span class="plate"><b>' + b[1] + '</b><span>' + b[2] + '</span></span></a></li>'; }).join('') + '</ul>'; }
 
