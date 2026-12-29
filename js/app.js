@@ -101,7 +101,7 @@
 
   // ---- pictures on the dashboard cards ----
   function scene(kind) {
-    var sky = { a: '#f8c96f', b: '#cfe0c4', c: '#e6dbe6', d: '#2c4a7c' }[kind], g = '', x = 0, ks = { a: ['gable', 'turret', 'cornice', 'mansard', 'porch', 'turret'], b: ['cornice', 'gable', 'turret'], c: [], d: ['mansard', 'gable', 'turret', 'cornice'] }[kind];
+    var sky = { a: '#f8c96f', b: '#cfe0c4', c: '#e6dbe6', d: '#2c4a7c', e: '#f0d3e1' }[kind], g = '', x = 0, ks = { a: ['gable', 'turret', 'cornice', 'mansard', 'porch', 'turret'], b: ['cornice', 'gable', 'turret'], c: [], e: [], d: ['mansard', 'gable', 'turret', 'cornice'] }[kind];
     var st = function (i) { if (kind === 'd') return { fill: '#4a6ea6', stroke: '#121933', sw: 2, win: '#f8c96f', winStroke: 1, door: '#121933', roof: '#1e2747', floor: 34 }; return { fill: ['#1c8c8a', '#d2553a', '#fffaf0', '#922f67', '#fffaf0', '#1c8c8a'][i], stroke: '#1e2747', sw: 2, win: i === 2 || i === 4 ? '#c9d3e6' : '#f8c96f', winStroke: 1, door: i === 2 || i === 4 ? '#d2553a' : '#1e2747', roof: '#1e2747', floor: 34 }; };
     ks.forEach(function (k, i) { var w = 62; g += H.house(k, 14 + x, w, [118, 158, 134, 150, 112, 164][i], 214, st(i)); x += w + 1; });
     if (kind === 'a') {
@@ -116,6 +116,9 @@
       var tree = function (x, s, c) { return '<path d="M' + x + ' 214v' + -78 * s + 'M' + x + ' ' + (214 - 50 * s) + 'l' + 14 * s + ' ' + -15 * s + '" stroke="#1e2747" stroke-width="5" stroke-linecap="round"/><g fill="' + c + '" stroke="#24452a" stroke-width="2.5"><path d="M' + (x - 34 * s) + ' ' + (214 - 74 * s) + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 6 * s + ' ' + -40 * s + 'a' + 27 * s + ' ' + 27 * s + ' 0 0 1 ' + 52 * s + ' ' + -6 * s + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 14 * s + ' ' + 42 * s + 'a' + 18 * s + ' ' + 14 * s + ' 0 0 1 ' + -34 * s + ' ' + 9 * s + 'a' + 20 * s + ' ' + 14 * s + ' 0 0 1 ' + -38 * s + ' ' + -5 * s + 'z"/></g>'; };
       g += tree(248, 1.25, '#5d8f58') + tree(335, .95, '#3b6a3e') + '<path d="M279 214l-4-40h32l-4 40z" fill="#171c2e"/><path d="M272 172h38" stroke="#171c2e" stroke-width="6" stroke-linecap="round"/><path d="M284 182l1.5 24M297 182l-1.5 24" stroke="#cfe0c4" stroke-width="2.5"/>';
     }
+    if (kind === 'e') {   // neighbors, some of them picked out by color
+      [['#922f67', 40, 1.05], ['#1e2747', 92, 1.2], ['#fff', 146, .95], ['#922f67', 200, 1.25], ['#1c8c8a', 254, .78], ['#1e2747', 306, 1.1], ['#fff', 360, 1.18]].forEach(function (q) { var s = q[2], y = 214; g += '<g fill="' + q[0] + '" stroke="#1e2747" stroke-width="2.5"><circle cx="' + q[1] + '" cy="' + (y - 101 * s) + '" r="' + 15 * s + '"/><path d="M' + (q[1] - 23 * s) + ' ' + y + 'V' + (y - 58 * s) + 'c0-' + 14 * s + ' ' + 9 * s + '-' + 22 * s + ' ' + 23 * s + '-' + 22 * s + 's' + 23 * s + ' ' + 8 * s + ' ' + 23 * s + ' ' + 22 * s + 'V' + y + 'z"/></g>'; });
+    }
     if (kind === 'c') {
       g += '<path d="M44 26h312v170H44z" fill="#fff" stroke="#1e2747" stroke-width="2.5"/>';
       ORDER.slice(0, 5).forEach(function (k, i) { var y = 48 + i * 28; g += '<circle cx="72" cy="' + (y + 6) + '" r="9" fill="' + T[k].color + '"/><path d="M94 ' + (y + 6) + 'h' + [92, 70, 104, 60, 84][i] + '" stroke="#c9d0d7" stroke-width="7" stroke-linecap="round"/><path d="M222 ' + y + 'h' + [104, 48, 82, 34, 112][i] + 'v12h' + -[104, 48, 82, 34, 112][i] + 'z" fill="' + T[k].color + '"/>'; });
@@ -126,6 +129,7 @@
     ['a', '311 request dashboard', 'Every 311 request on a map, what is overdue, how agencies do, and a grade for each district.', 'https://athomas-davis.github.io/anc1A-311/'],
     ['b', 'Clean and Green dashboard', 'Cleanup requests, adopted blocks, and a place to plan a volunteer cleanup.', 'https://athomas-davis.github.io/ANC1A-clean-green/'],
     ['d', 'Community Safety dashboard', 'Reported crimes on a map, when they happen, trends since 2018, crashes, and who to call.', 'https://athomas-davis.github.io/ANC1A-community-safety/'],
+    ['e', 'Neighborhood Profile', 'Who lives here, what they earn, what it costs to live here, and what has changed, from the Census.', 'https://athomas-davis.github.io/columbia-heights-profile/'],
     ['c', 'Neighborhood scorecard', 'Every measure on this site in one table, this year beside last year.', '#/scorecard']];
   function boards() { return '<ul class="cards">' + BOARDS.map(function (b) { return '<li><a class="board" href="' + b[3] + '"><span class="pic">' + scene(b[0]) + '</span><span class="plate"><b>' + b[1] + '</b><span>' + b[2] + '</span></span></a></li>'; }).join('') + '</ul>'; }
 
