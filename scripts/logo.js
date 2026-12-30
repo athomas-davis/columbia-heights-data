@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), { house } = require('../js/houses.js');
 const T = JSON.parse(fs.readFileSync(process.argv[2])), dir = path.join(__dirname, '../img');
 // Brand guide colors. "houses" lists the seven houses left to right.
-const N = '#1e2747', W = '#fff';
+const N = '#1e2747', W = '#fff', GAP = 19;
 const SKINS = {
   color: { houses: [N, '#1c8c8a', N, '#922f67', '#d2553a', N, '#1c8c8a'], name: N, data: '#c4472c', line: '#f0a83a', paper: W },
   reversed: { houses: [W, '#4fb5b1', W, '#d06fa6', '#ea7358', W, '#4fb5b1'], name: W, data: '#f0a83a', line: '#f0a83a', paper: '#161d38' },
@@ -26,13 +26,13 @@ const word = (t, x, y, size, fill) => `<path transform="translate(${x} ${y}) sca
 const wrap = (w, h, inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(1)} ${h}" role="img" aria-label="Columbia Heights Data, Washington, DC">${bg ? `<rect width="100%" height="100%" fill="${bg}"/>` : ''}${inner}</svg>`;
 for (const k of Object.keys(SKINS)) {
   const s = SKINS[k], base = 108, sz = 50;
-  // The name reads "Columbia HeightsData": no space before Data, only the change of color.
-  const pair = (first, x, y, size) => word(first, x, y, size, s.name) + word('Data', x + T[first].w * size / 100, y, size, s.data);
-  const wide = (first, size) => (T[first].w + T.Data.w) * size / 100;
+  // The name is three words. GAP is the space before Data, a little tighter than a normal one.
+  const pair = (first, x, y, size) => word(first, x, y, size, s.name) + word('Data', x + (T[first].w + GAP) * size / 100, y, size, s.data);
+  const wide = (first, size) => (T[first].w + GAP + T.Data.w) * size / 100;
   // main: the name on one line, houses to the right, like a street running off the end of the words
   const m = mark(k, 0, base), w1 = wide('Columbia Heights', 46) + 18;
   fs.writeFileSync(`${dir}/logo-${k}.svg`, wrap(w1 + m.w + 6, 121, pair('Columbia Heights', 0, 66, 46) + word('Washington, DC', 1, 107, 30, s.name) + mark(k, w1, base).svg));
-  // stacked: Columbia over HeightsData
+  // stacked: Columbia over Heights Data
   const w2 = Math.max(T.Columbia.w * sz / 100, wide('Heights', sz)) + 16;
   fs.writeFileSync(`${dir}/logo-${k}-stacked.svg`, wrap(w2 + m.w + 6, 158, word('Columbia', 0, 52, sz, s.name) + pair('Heights', 0, 103, sz) + word('Washington, DC', 1, 146, 30, s.name) + mark(k, w2, 146).svg));
   fs.writeFileSync(`${dir}/mark-${k}.svg`, wrap(m.w + 12, 116, mark(k, 6, 110).svg));
