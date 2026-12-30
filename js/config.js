@@ -62,7 +62,7 @@
 
     // ---- commissioners. The latest term that has started is used automatically. ----
     terms: [
-      { starts: '2025-01-02T12:00:00-05:00', seats: { '1A01': 'Jaspal Bhatia', '1A02': 'Dieter Lehmann Morales', '1A03': 'Carlo Perri', '1A04': 'Jeremy Sherman', '1A05': 'Christine Miller', '1A06': 'Anthony Thomas-Davis', '1A07': 'Shane McCarthy', '1A08': 'Shira Davidson', '1A09': 'Daniella Kelley', '1A10': 'Billy Easley II' } },
+      { starts: '2025-01-02T12:00:00-05:00', seats: { '1A01': 'Jaspal Bhatia', '1A02': 'Dieter Lehmann Morales', '1A03': { vacant: 'until noon on January 2' }, '1A04': 'Jeremy Sherman', '1A05': 'Christine Miller', '1A06': 'Anthony Thomas-Davis', '1A07': 'Shane McCarthy', '1A08': 'Shira Davidson', '1A09': 'Daniella Kelley', '1A10': 'Billy Easley II' } },
       { starts: '2027-01-02T12:00:00-05:00', seats: { '1A01': 'Jaspal Bhatia', '1A02': 'Alex Shapero', '1A03': 'Joseph Schmitt', '1A04': 'Jeremy Sherman', '1A05': 'Christine Miller', '1A06': 'Anthony Thomas-Davis', '1A07': 'Shane McCarthy', '1A08': 'Shira Davidson', '1A09': 'Daniella Kelley', '1A10': 'Vida Rangel' } }
     ],
 

@@ -120,12 +120,14 @@
     }
     return '<svg viewBox="0 0 400 240" aria-hidden="true"><path fill="' + sky + '" d="M0 0h400v240H0z"/>' + g + (kind === 'c' ? '' : '<path d="M0 214h400v26H0z" fill="#1e2747"/>') + '</svg>';
   }
-  // Clean and Green: two DPW collection trucks (white cab, orange body) working a tree-lined block
+  // Clean and Green: a DPW collection truck, and a DDOT Urban Forestry pickup carrying cones, a sapling and tools, on a tree-lined block
   function cleanStreet(sky, st) {
     var g = '', NAVY = '#1e2747';
     var tree = function (x, s, c) { var y = 138; return '<path d="M' + x + ' ' + y + 'v' + -78 * s + 'M' + x + ' ' + (y - 50 * s) + 'l' + 14 * s + ' ' + -15 * s + '" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/><path fill="' + c + '" stroke="#24452a" stroke-width="2" d="M' + (x - 34 * s) + ' ' + (y - 74 * s) + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 6 * s + ' ' + -40 * s + 'a' + 27 * s + ' ' + 27 * s + ' 0 0 1 ' + 52 * s + ' ' + -6 * s + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 14 * s + ' ' + 42 * s + 'a' + 18 * s + ' ' + 14 * s + ' 0 0 1 ' + -34 * s + ' ' + 9 * s + 'a' + 20 * s + ' ' + 14 * s + ' 0 0 1 ' + -38 * s + ' ' + -5 * s + 'z"/>'; };
     [['cornice', 82, 0], ['gable', 112, 1], ['turret', 98, 2]].forEach(function (q, i) { var o = st(q[2]); o.floor = 28; g += H.house(q[0], 5 + i * 49, 48, q[1], 138, o); });
-    g += tree(255, .8, '#5d8f58') + tree(306, .7, '#3b6a3e') + tree(353, .82, '#5d8f58');
+    g += tree(352, .8, '#3b6a3e') + tree(243, .74, '#3b6a3e') + tree(304, .88, '#5d8f58');
+    var shrub = function (x, q, c) { return '<path transform="translate(' + x + ' 139) scale(' + q + ')" d="M-13 0c-6-1-6-10 1-11 0-8 10-10 13-4 5-5 13-1 12 5 7 1 6 9 0 10z" fill="' + c + '" stroke="#24452a" stroke-width="' + 2 / q + '" stroke-linejoin="round"/>'; };
+    g += shrub(160, .8, '#4f8a4a') + shrub(228, .95, '#5d8f58') + shrub(246, .75, '#3b6a3e') + shrub(368, 1.05, '#4f8a4a') + shrub(388, .85, '#5d8f58');
     var wheel = function (x) { return '<circle cx="' + x + '" cy="-10.5" r="10.5" fill="#12182e" stroke="#fff" stroke-width="1.6"/><circle cx="' + x + '" cy="-10.5" r="4" fill="#c6cfe5"/>'; };
     var truck = function (x) {
       return '<g transform="translate(' + x + ' 197)" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round">' +
@@ -139,13 +141,31 @@
         '<path d="M124-25h11" fill="none" stroke-width="1.6"/><path d="M127-57h12v5h-12z" fill="#f0a83a" stroke-width="1.6"/>' +
         '<path d="M154-22h5v6h-5z" fill="#f8c96f" stroke-width="1.2"/>' + wheel(37) + wheel(61) + wheel(137) + '</g>';
     };
+    var star = function (x, y, q) { var d = ''; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? q * .4 : q; d += (i ? 'L' : 'M') + (x + k * Math.cos(a)).toFixed(2) + ' ' + (y + k * Math.sin(a)).toFixed(2); } return d + 'z'; };
+    var flag = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')" stroke="none"><path d="M-.8-.8H27.800V17.800H-.8z" fill="' + NAVY + '"/><path d="M0 0H27V17H0z" fill="#fff"/><path d="' + star(5.500, 4, 3) + star(13.500, 4, 3) + star(21.500, 4, 3) + 'M0 8H27v3H0zM0 13H27v3H0z" fill="#d3202f"/></g>'; };
+    var cone = function (x) { return '<path d="M' + (x - 5.500) + '-36L' + (x - 1.400) + '-55h2.800L' + (x + 5.500) + '-36z" fill="#f26a1b" stroke-width="1.5"/><path d="M' + (x - 3.300) + '-45.500h6.600l.9 4h-8.400z" fill="#fff" stroke="none"/>'; };
+    var pickup = function (x) {
+      return '<g transform="translate(' + x + ' 197)" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M37-42L30-82M49-42L45-78" fill="none" stroke="#a8713a" stroke-width="3"/>' +   // rake and shovel
+        '<path d="M23.500-81L36-84M24-81l1 6M28-82l1 6M32-83l1 6M35.500-83.800l1 6" fill="none" stroke-width="2"/>' +
+        '<path d="M40-78l9.500-1.300 1-8.500q-3.500-7-7-8-4 2.500-5.500 9.500z" fill="#aab4c8" stroke-width="1.600"/>' +
+        '<path d="M59-44V-76" fill="none" stroke="#7a5230" stroke-width="3"/><path d="M52-43l2-11h10l2 11z" fill="#b98a55" stroke-width="1.600"/><path d="M59-71c-11 0-12-12-5-15.500 0-11 14.500-11 14.500-1 7 5 3.500 16.500-9.500 16.500z" fill="#4f9a4a" stroke="#24452a" stroke-width="2"/>' +
+        '<g transform="translate(0 -4) scale(1.080)">' + cone(8.500) + cone(21) + '</g>' +
+        '<path d="M70-43V-66q0-5 5-5h34q5 0 8 4l15 24z" fill="#fff"/>' +
+        '<path d="M76-46V-63q0-2.500 2.500-2.500H95v19.500zM100-65.500h8.500q2.500 0 4 2.500l10.500 17H100z" fill="#c9d3e6" stroke-width="1.700"/>' +
+        '<path d="M2-45H152q8 0 9 7l1 22H2z" fill="#fff"/>' +
+        '<path d="M70-44V-17M97.500-45V-17" fill="none" stroke-width="1.600"/><path d="M2-15.500H163" stroke-width="4"/><path d="M90-41h5M114-41h5" fill="none" stroke-width="2"/>' +
+        '<path d="M155-37h6.500v7H155z" fill="#f8c96f" stroke-width="1.400"/><path d="M2-41h4.500v9H2z" fill="#d2553a" stroke-width="1.400"/>' +
+        '<g transform="translate(71.500 -37) scale(.9)">' + flag(0, 0) + '</g><text x="39" y="-29" text-anchor="middle" font-size="13.500" font-weight="800" fill="' + NAVY + '" stroke="none">DDOT</text>' +
+        '<g transform="scale(1.120)">' + wheel(24) + wheel(121) + '</g></g>';
+    };
     // slatted street cans at the curb: black for litter, blue for recycling
-    var can = function (x, fill, slat, front) { return '<g transform="translate(' + x + ' 145)"><path d="M-17.500-50H17.500L14.500 0H-14.500z" fill="' + fill + '" stroke="' + NAVY + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M-13-46L-10.800-4M-6.500-46L-5.400-4M0-46V-4M6.500-46L5.400-4M13-46L10.800-4" stroke="' + slat + '" stroke-width="2" stroke-linecap="round"/><path d="M-17-52H17" stroke="' + fill + '" stroke-width="6.500" stroke-linecap="round"/>' + front + '</g>'; };
+    var can = function (x, fill, slat, front) { return '<g transform="translate(' + x + ' 145) scale(.76)"><path d="M-17.500-50H17.500L14.500 0H-14.500z" fill="' + fill + '" stroke="' + NAVY + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M-13-46L-10.800-4M-6.500-46L-5.400-4M0-46V-4M6.500-46L5.400-4M13-46L10.800-4" stroke="' + slat + '" stroke-width="2" stroke-linecap="round"/><path d="M-17-52H17" stroke="' + fill + '" stroke-width="6.500" stroke-linecap="round"/>' + front + '</g>'; };
     var arrow = '<path d="M-7.250 1.600L-8.500 3.800Q-9.400 5.500-7.600 5.500H-1" fill="none" stroke="#17469e" stroke-width="3.500"/><path d="M-1.600 1.100L4.200 5.500L-1.600 9.900z" fill="#17469e"/>';
-    var sign = '<g transform="translate(0 -25)"><circle r="15" fill="#fff"/><g transform="translate(0 1.200) scale(-1.080 1.080)">' + [0, 120, 240].map(function (a) { return '<g transform="rotate(' + a + ')">' + arrow + '</g>'; }).join('') + '</g></g>';
+    var sign = '<g transform="translate(0 -25) scale(1.080)"><circle r="15"fill="#fff"/><g transform="translate(0 1.200) scale(-1.080 1.080)">' + [0, 120, 240].map(function (a) { return '<g transform="rotate(' + a + ')">' + arrow + '</g>'; }).join('') + '</g></g>';
     return '<svg viewBox="0 0 400 240" aria-hidden="true"><path fill="' + sky + '" d="M0 0h400v240H0z"/>' + g +
       '<path fill="#d9d5cd" d="M0 138h400v9H0z"/><path fill="#3a4568" d="M0 146h400v94H0z"/><path d="M0 146h400" stroke="' + NAVY + '" stroke-width="2"/>' +
-      can(174, '#171c2e', '#cfe0c4', '') + can(215, '#2b62c4', '#a9c4f2', sign) + truck(3) + truck(236) + '</svg>';
+      can(181, '#171c2e', '#cfe0c4', '') + can(214, '#2b62c4', '#a9c4f2', sign) + truck(3) + pickup(230) + '</svg>';
   }
   var BOARDS = [
     ['a', 'DC 311 Requests dashboard', 'Every 311 request on a map, what is overdue, how agencies do, and grades for each agency and district.', 'https://dc311.columbiaheightsdata.com/'],
@@ -245,10 +265,14 @@
       '<form class="find" data-form="find"><label for="addr">Street address</label><div><input id="addr" name="addr" autocomplete="street-address" placeholder="1400 Irving Street NW" required><button>Find</button></div></form><div data-f="pick" role="status">' + pickPanel() + '</div></div></div></section>';
   }
   function seats() { return cfg.terms.filter(function (t) { return +new Date(t.starts) <= Date.now(); }).pop().seats; }
+  function rep(who) {   // a seat with no one in it sends people to the whole commission
+    return who.vacant ? '<p>Commissioner: <b>vacant ' + who.vacant + '</b>. Until then, write to the full commission at <a href="mailto:1A@anc.dc.gov" translate="no">1A@anc.dc.gov</a>.</p>'
+      : '<p>Commissioner <span translate="no">' + who + '</span>, <a href="mailto:' + pick + '@anc.dc.gov" translate="no">' + pick + '@anc.dc.gov</a></p>';
+  }
   function pickPanel() {
     if (!pick) return note ? '<p class="found">' + note + '</p>' : '';
     var rows = ['safer', 'streets', 'services', 'cleaner', 'greener', 'housing', 'economy'].map(function (k) { var t = get(k); return t && t.smd ? '<tr><td><a href="#/' + k + '">' + T[k].unit[1].charAt(0).toUpperCase() + T[k].unit[1].slice(1) + '</a></td><td class="num"><b>' + num(t.smd[pick] || 0) + '</b></td><td class="num">' + num(t.smdPrior[pick] || 0) + '</td></tr>' : ''; }).join(''), any = get('services');
-    return '<div class="found">' + (note ? '<p>' + note + '</p>' : '') + '<h3>District ' + pick + '</h3><p>Commissioner <span translate="no">' + seats()[pick] + '</span>, <a href="mailto:' + pick + '@anc.dc.gov" translate="no">' + pick + '@anc.dc.gov</a></p>' + (rows ? '<table><thead><tr><th>In this district</th><th class="num">' + year + '</th><th class="num">' + (any && any.whole ? year - 1 : 'Same dates, ' + (year - 1)) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') + '</div>';
+    return '<div class="found">' + (note ? '<p>' + note + '</p>' : '') + '<h3>District ' + pick + '</h3>' + rep(seats()[pick]) + (rows ? '<table><thead><tr><th>In this district</th><th class="num">' + year + '</th><th class="num">' + (any && any.whole ? year - 1 : 'Same dates, ' + (year - 1)) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') + '</div>';
   }
   function choose(id, n) { pick = id; note = n || ''; var e = $('[data-f="pick"]'); if (e) e.innerHTML = pickPanel(); paintMap(); }
   // DC's own address list says which district each address is in. The address goes to DC's server and nowhere else.
