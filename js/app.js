@@ -124,8 +124,8 @@
   function cleanStreet(sky, st) {
     var g = '', NAVY = '#1e2747';
     var tree = function (x, s, c) { var y = 138; return '<path d="M' + x + ' ' + y + 'v' + -78 * s + 'M' + x + ' ' + (y - 50 * s) + 'l' + 14 * s + ' ' + -15 * s + '" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/><path fill="' + c + '" stroke="#24452a" stroke-width="2" d="M' + (x - 34 * s) + ' ' + (y - 74 * s) + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 6 * s + ' ' + -40 * s + 'a' + 27 * s + ' ' + 27 * s + ' 0 0 1 ' + 52 * s + ' ' + -6 * s + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 14 * s + ' ' + 42 * s + 'a' + 18 * s + ' ' + 14 * s + ' 0 0 1 ' + -34 * s + ' ' + 9 * s + 'a' + 20 * s + ' ' + 14 * s + ' 0 0 1 ' + -38 * s + ' ' + -5 * s + 'z"/>'; };
-    [['cornice', 82, 0], ['gable', 112, 1], ['turret', 98, 2]].forEach(function (q, i) { var o = st(q[2]); o.floor = 28; g += H.house(q[0], 10 + i * 55, 54, q[1], 138, o); });
-    g += tree(218, .88, '#5d8f58') + tree(284, .76, '#3b6a3e') + tree(343, .9, '#5d8f58');
+    [['cornice', 82, 0], ['gable', 112, 1], ['turret', 98, 2]].forEach(function (q, i) { var o = st(q[2]); o.floor = 28; g += H.house(q[0], 5 + i * 49, 48, q[1], 138, o); });
+    g += tree(255, .8, '#5d8f58') + tree(306, .7, '#3b6a3e') + tree(353, .82, '#5d8f58');
     var wheel = function (x) { return '<circle cx="' + x + '" cy="-10.5" r="10.5" fill="#12182e" stroke="#fff" stroke-width="1.6"/><circle cx="' + x + '" cy="-10.5" r="4" fill="#c6cfe5"/>'; };
     var truck = function (x) {
       return '<g transform="translate(' + x + ' 197)" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round">' +
@@ -140,9 +140,13 @@
         '<path d="M154-22h5v6h-5z" fill="#f8c96f" stroke-width="1.2"/>' + wheel(37) + wheel(61) + wheel(137) + '</g>';
     };
     var cart = function (x) { return '<g transform="translate(' + x + ' 197)" stroke="' + NAVY + '" stroke-width="1.8" stroke-linejoin="round"><path d="M-9-25H9L6.500-2H-6.500z" fill="#3b7a4a"/><path d="M-11-30H11v5H-11z" fill="#2c5f39"/><circle cx="-6" cy="-3" r="3" fill="#12182e"/></g>'; };
+    // slatted street cans at the curb: black for litter, blue for recycling
+    var can = function (x, fill, slat, front) { return '<g transform="translate(' + x + ' 145)"><path d="M-17.500-50H17.500L14.500 0H-14.500z" fill="' + fill + '" stroke="' + NAVY + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M-13-46L-10.800-4M-6.500-46L-5.400-4M0-46V-4M6.500-46L5.400-4M13-46L10.800-4" stroke="' + slat + '" stroke-width="2" stroke-linecap="round"/><path d="M-17-52H17" stroke="' + fill + '" stroke-width="6.500" stroke-linecap="round"/>' + front + '</g>'; };
+    var arrow = '<path d="M-7.250 1.600L-8.500 3.800Q-9.400 5.500-7.600 5.500H-1" fill="none" stroke="#17469e" stroke-width="3.500"/><path d="M-1.600 1.100L4.200 5.500L-1.600 9.900z" fill="#17469e"/>';
+    var sign = '<g transform="translate(0 -25)"><circle r="15" fill="#fff"/><g transform="translate(0 1.200) scale(-1.080 1.080)">' + [0, 120, 240].map(function (a) { return '<g transform="rotate(' + a + ')">' + arrow + '</g>'; }).join('') + '</g></g>';
     return '<svg viewBox="0 0 400 240" aria-hidden="true"><path fill="' + sky + '" d="M0 0h400v240H0z"/>' + g +
       '<path fill="#d9d5cd" d="M0 138h400v9H0z"/><path fill="#3a4568" d="M0 146h400v94H0z"/><path d="M0 146h400" stroke="' + NAVY + '" stroke-width="2"/>' +
-      truck(12) + cart(196) + truck(217) + '</svg>';
+      can(174, '#171c2e', '#cfe0c4', '') + can(215, '#2b62c4', '#a9c4f2', sign) + truck(3) + cart(199) + truck(236) + '</svg>';
   }
   var BOARDS = [
     ['a', 'DC 311 Requests dashboard', 'Every 311 request on a map, what is overdue, how agencies do, and grades for each agency and district.', 'https://dc311.columbiaheightsdata.com/'],
