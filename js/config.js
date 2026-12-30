@@ -41,6 +41,17 @@
       markets: 'DCGIS_DATA/Business_Goods_and_Service_WebMercator/MapServer/2'
     },
 
+    // Fixes to DC's place lists on the Community page. rename: DC's name to the one neighbors use.
+    // move: DC has it in the wrong spot. drop: no longer there. add: missing from DC's list.
+    placeFixes: {
+      parks: {
+        rename: { 'Columbia Heights': 'Girard Street Park' },
+        drop: ['Justice Park'],   // DC still lists the old site at 1421 Euclid St NW, now apartments
+        add: [{ name: 'Columbia Heights Dog Park (11th and Bark)', smd: '1A06', x: -77.0284, y: 38.93147 }]
+      },
+      markets: { move: { 'FRESHFARM Columbia Heights': { smd: '1A06', x: -77.0325, y: 38.92965 } } }   // Civic Plaza
+    },
+
     // The 311 request types that make up "Cleanup". Same groups as the Clean and Green
     // dashboard, without its tree, sidewalk repair, lighting and playground requests.
     cleanup: {

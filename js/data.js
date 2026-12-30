@@ -390,6 +390,13 @@
         if (!q.smd || !nm || seen[nm.toLowerCase()]) return;
         seen[nm.toLowerCase()] = 1; out.push({ name: nm, smd: q.smd, x: +(+q._x).toFixed(5), y: +(+q._y).toFixed(5) });
       });
+      return fixPlaces(key, out);
+    }
+    function fixPlaces(key, out) {
+      var f = (cfg.placeFixes || {})[key] || {}, begins = function (o, n) { return Object.keys(o || {}).filter(function (k) { return n.indexOf(k) === 0; })[0]; };
+      out = out.filter(function (p) { return (f.drop || []).indexOf(p.name) < 0; });
+      out.forEach(function (p) { if ((f.rename || {})[p.name]) p.name = f.rename[p.name]; var m = begins(f.move, p.name); if (m) Object.assign(p, f.move[m]); });
+      (f.add || []).forEach(function (n) { if (!out.some(function (p) { return p.name === n.name; })) out.push(Object.assign({}, n)); });
       return out.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
     }
     function tidy(v) {
