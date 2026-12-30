@@ -101,8 +101,8 @@
 
   // ---- pictures on the dashboard cards ----
   function scene(kind) {
-    if (kind === 'f') return '<img src="img/card-housing.svg?v=1" alt="" width="400" height="240">';
-    if (kind === 'd') return '<img src="img/card-safety.svg?v=1" alt="" width="400" height="240">';
+    if (kind === 'f') return '<img src="img/card-housing.svg?v=2" alt="" width="400" height="240">';
+    if (kind === 'd') return '<img src="img/card-safety.svg?v=2" alt="" width="400" height="240">';
     var sky = { a: '#f8c96f', b: '#cfe0c4', c: '#e6dbe6', e: '#f0d3e1' }[kind], g = '', x = 0, ks = { a: ['gable', 'turret', 'cornice', 'mansard', 'porch', 'turret'], b: ['cornice', 'gable', 'turret'], c: [], e: [] }[kind];
     var st = function (i) { return { fill: ['#1c8c8a', '#d2553a', '#fffaf0', '#922f67', '#fffaf0', '#1c8c8a'][i], stroke: '#1e2747', sw: 2, win: i === 2 || i === 4 ? '#c9d3e6' : '#f8c96f', winStroke: 1, door: i === 2 || i === 4 ? '#d2553a' : '#1e2747', roof: '#1e2747', floor: 34 }; };
     ks.forEach(function (k, i) { var w = 62; g += H.house(k, 14 + x, w, [118, 158, 134, 150, 112, 164][i], 214, st(i)); x += w + 1; });
