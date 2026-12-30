@@ -107,3 +107,5 @@ body{top:0!important}body>.skiptranslate,.goog-te-spinner-pos,#goog-gt-tt{displa
 @media(prefers-reduced-motion:no-preference){.grow .h{animation:up .7s cubic-bezier(.2,.8,.3,1) backwards;transform-origin:bottom;transform-box:fill-box}@keyframes up{from{transform:scaleY(.08)}}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.top{position:static}nav,.burger,.btns,.more{display:none}}
+
+@media(min-width:900px){.facts.across{display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px}}

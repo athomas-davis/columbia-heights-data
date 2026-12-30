@@ -6,6 +6,7 @@
     firstYear: 2025,            // earliest year offered; each year is compared with the one before it
     newYearStarts: 2,           // until February, open on the full year just ended
     savedUrl: 'data/saved.json',// daily copy made by .github/workflows/daily-data.yml
+    streetSummary: 'https://raw.githubusercontent.com/athomas-davis/columbia-heights-streets/main/data/summary.json',   // short version of the Street Safety dashboard's figures
     savedMaxHours: 36,          // older than this, the page asks DC directly
     concurrency: 5, backupMs: 3500, timeoutMs: 15000, tries: 5,
 

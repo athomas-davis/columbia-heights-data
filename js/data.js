@@ -130,6 +130,14 @@
       return Object.values(j.features[0].attributes)[0];
     }
     var once = function (key, fn) { return memo[key] || (memo[key] = fn().catch(function (e) { delete memo[key]; throw e; })); };
+    // every district within 20 meters of a spot
+    var touching = function (x, y) {
+      var mx = 111320 * Math.cos(38.93 * Math.PI / 180), my = 110990;
+      return smds.filter(function (s) { return polysOf(s.feature).some(function (poly) {
+        if (inRing(x, y, poly[0])) return true;
+        for (var i = 1, g = poly[0]; i < g.length; i++) { var ax = (g[i - 1][0] - x) * mx, ay = (g[i - 1][1] - y) * my, dx = (g[i][0] - g[i - 1][0]) * mx, dy = (g[i][1] - g[i - 1][1]) * my, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(ax + t * dx, ay + t * dy) <= 20) return true; }
+        return false; }); }).map(function (s) { return s.id; });
+    };
     var place = function (r) { r.smd = find(r._x, r._y); return r; };
     var inside = function (rs) { return rs.map(place).filter(function (r) { return r.smd; }); };
 
@@ -183,16 +191,17 @@
       }); },
       crashes: function (y) { return once('x' + y, async function () {
         // this layer has no usable shapes, only latitude and longitude columns
-        var b = box.split(','), w = 'LONGITUDE>' + b[0] + ' AND LONGITUDE<' + b[2] + ' AND LATITUDE>' + b[1] + ' AND LATITUDE<' + b[3] + ' AND ' + between('REPORTDATE', y);
-        var P = ['DRIVER', 'PEDESTRIAN', 'BICYCLIST'], f = ['OBJECTID', 'CRIMEID', 'REPORTDATE', 'LATITUDE', 'LONGITUDE', 'FATALPASSENGER', 'MAJORINJURIESPASSENGER', 'MINORINJURIESPASSENGER'];
+        // DC pins crashes to the middle of the street, where the district lines run. So a crash within 20 meters of a line counts, for every district it touches.
+        var b = box.split(',').map(Number), pad = 3e-4, w; b = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]; w = 'LONGITUDE>' + b[0] + ' AND LONGITUDE<' + b[2] + ' AND LATITUDE>' + b[1] + ' AND LATITUDE<' + b[3] + ' AND ' + between('REPORTDATE', y);
+        var P = ['DRIVER', 'PEDESTRIAN', 'BICYCLIST'], f = ['OBJECTID', 'CRIMEID', 'REPORTDATE', 'LATITUDE', 'LONGITUDE', 'FATALPASSENGER', 'MAJORINJURIESPASSENGER', 'MINORINJURIESPASSENGER', 'FATALOTHER', 'MAJORINJURIESOTHER', 'MINORINJURIESOTHER'];
         P.forEach(function (p) { f.push('FATAL_' + p, 'MAJORINJURIES_' + p, 'MINORINJURIES_' + p); });
         return (await rows(cfg.layers.crashes, w, f.join(), { flat: true, everywhere: true })).map(function (r) {
-          r._x = r.LONGITUDE; r._y = r.LATITUDE; place(r);
+          var on = touching(r.LONGITUDE, r.LATITUDE);
           var sum = function (a) { return a.reduce(function (s, k) { return s + (+r[k] || 0); }, 0); };
-          return { t: r.REPORTDATE, smd: r.smd, id: r.CRIMEID,
+          return { t: r.REPORTDATE, smd: on[0], smds: on, id: r.CRIMEID, other: sum(['FATALOTHER', 'MAJORINJURIESOTHER', 'MINORINJURIESOTHER']),
             ped: sum(['FATAL_PEDESTRIAN', 'MAJORINJURIES_PEDESTRIAN', 'MINORINJURIES_PEDESTRIAN']), bike: sum(['FATAL_BICYCLIST', 'MAJORINJURIES_BICYCLIST', 'MINORINJURIES_BICYCLIST']),
             car: sum(['FATAL_DRIVER', 'MAJORINJURIES_DRIVER', 'MINORINJURIES_DRIVER', 'FATALPASSENGER', 'MAJORINJURIESPASSENGER', 'MINORINJURIESPASSENGER']),
-            dead: sum(['FATAL_PEDESTRIAN', 'FATAL_BICYCLIST', 'FATAL_DRIVER', 'FATALPASSENGER']), major: sum(['MAJORINJURIES_PEDESTRIAN', 'MAJORINJURIES_BICYCLIST', 'MAJORINJURIES_DRIVER', 'MAJORINJURIESPASSENGER']) };
+            dead: sum(['FATAL_PEDESTRIAN', 'FATAL_BICYCLIST', 'FATAL_DRIVER', 'FATALPASSENGER', 'FATALOTHER']), major: sum(['MAJORINJURIES_PEDESTRIAN', 'MAJORINJURIES_BICYCLIST', 'MAJORINJURIES_DRIVER', 'MAJORINJURIESPASSENGER', 'MAJORINJURIESOTHER']) };
         }).filter(function (r) { return r.smd; });
       }); },
       trees: function () { return once('trees', async function () {
@@ -323,7 +332,9 @@
         var r = await Promise.all([load.crashes(y), load.crashes(y - 1), Date.now() >= starts(y)[12] ? starts(y)[12] : once('xmax', function () { return newest(cfg.layers.crashes, 'REPORTDATE'); })]);
         var s = series(r[0], r[1], y, wholeDay(r[2])), add = function (rs, k) { return rs.reduce(function (t, q) { return t + q[k]; }, 0); };
         var pair = function (k) { return { n: add(s.cur, k), prior: add(s.old, k) }; };
-        s.out.hurt = [['People in vehicles', 'car'], ['People walking', 'ped'], ['People biking', 'bike']].map(function (a) { return Object.assign({ name: a[0] }, pair(a[1])); });
+        s.out.hurt = [['People in vehicles', 'car'], ['People walking', 'ped'], ['People biking', 'bike'], ['Listed only as “other”', 'other']].map(function (a) { return Object.assign({ name: a[0] }, pair(a[1])); });
+        var each = function (rs) { var o = {}; rs.forEach(function (q) { q.smds.forEach(function (id) { o[id] = (o[id] || 0) + 1; }); }); return o; }; s.out.smd = each(s.cur); s.out.smdPrior = each(s.old);
+        try { var sf = await fetch(cfg.streetSummary, { cache: 'no-cache' }); if (sf.ok) s.out.safety = await sf.json(); } catch (e) { /* the page leaves that part out */ }
         s.out.injured = { n: 0, prior: 0 }; s.out.hurt.forEach(function (h) { s.out.injured.n += h.n; s.out.injured.prior += h.prior; });
         await city(s, y, same(cfg.layers.crashes), 'REPORTDATE');
         s.out.dead = pair('dead'); s.out.major = pair('major');

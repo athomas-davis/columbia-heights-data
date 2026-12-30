@@ -102,6 +102,7 @@
   // ---- pictures on the dashboard cards ----
   function scene(kind) {
     if (kind === 'f') return '<img src="img/card-housing.svg?v=2" alt="" width="400" height="240">';
+    if (kind === 'g') return '<img src="img/card-streets.svg?v=1" alt="" width="400" height="240">';
     if (kind === 'd') return '<img src="img/card-safety.svg?v=3" alt="" width="400" height="240">';
     var sky = { a: '#f8c96f', b: '#cfe0c4', c: '#e6dbe6', e: '#f0d3e1' }[kind], g = '', x = 0, ks = { a: ['gable', 'turret', 'cornice', 'mansard', 'porch', 'turret'], c: [], e: [] }[kind];
     var st = function (i) { return { fill: ['#1c8c8a', '#d2553a', '#fffaf0', '#922f67', '#fffaf0', '#1c8c8a'][i], stroke: '#1e2747', sw: 2, win: i === 2 || i === 4 ? '#c9d3e6' : '#f8c96f', winStroke: 1, door: i === 2 || i === 4 ? '#d2553a' : '#1e2747', roof: '#1e2747', floor: 34 }; };
@@ -170,7 +171,8 @@
   var BOARDS = [
     ['a', 'DC 311 Requests dashboard', 'Every 311 request on a map, what is overdue, how agencies do, and grades for each agency and district.', 'https://dc311.columbiaheightsdata.com/'],
     ['b', 'Clean and Green dashboard', 'Cleanup requests, adopted blocks, and a place to plan a volunteer cleanup.', 'https://cleanandgreen.columbiaheightsdata.com/'],
-    ['d', 'Public Safety dashboard', 'Reported crimes on a map, when they happen, trends since 2018, crashes, and who to call.', 'https://publicsafety.columbiaheightsdata.com/'],
+    ['d', 'Public Safety dashboard', 'Reported crimes on a map, when they happen, trends since 2018, and who to call.', 'https://publicsafety.columbiaheightsdata.com/'],
+    ['g', 'Street Safety dashboard', 'Where people get hurt, what protects them at each crossing, sidewalks, cameras, bike and bus lanes, and planned work.', 'https://athomas-davis.github.io/columbia-heights-streets/'],
     ['e', 'Neighborhood Profile', 'Who lives here, what they earn, what it costs to live here, and what has changed, from the Census.', 'https://community.columbiaheightsdata.com/'],
     ['f', 'Housing dashboard', 'Zoning maps, rents and sale prices, rent control, code violations, evictions, and affordable homes.', 'https://housing.columbiaheightsdata.com/'],
     ['c', 'Neighborhood scorecard', 'Every measure on this site in one table, this year beside last year.', '#/scorecard']];
@@ -222,11 +224,19 @@
       if (c.extra && (t[c.extra.key] || []).length) h += '<section class="block"><h2>' + c.extra.title + '</h2>' + (c.extra.note ? '<p>' + c.extra.note + '</p>' : '') + table(t[c.extra.key], c.extra.head, k, c.extra.single) + '</section>';
       var mp = c.map || { title: 'By district', values: function (t) { return t.smd; }, label: c.unit[1].charAt(0).toUpperCase() + c.unit[1].slice(1) }, v = mp.values(t);
       if (smds) h += '<section class="block"><h2>' + mp.title + '</h2>' + (mp.note ? '<p>' + mp.note + '</p>' : '') + '<div class="mapwrap"><div class="map">' + map({ values: v, color: c.color, unit: mp.unit }) + '</div><table><thead><tr><th>District</th><th class="barc"></th><th class="num">' + mp.label + '</th></tr></thead><tbody>' + smds.map(function (s) { return [s.id, v[s.id] || 0]; }).sort(function (a, b) { return b[1] - a[1]; }).map(function (r, i, all) { return '<tr data-smd="' + r[0] + '"><td>' + r[0] + '</td><td class="barc"><span class="b" style="width:' + (r[1] / (all[0][1] || 1) * 100).toFixed(1) + '%"></span></td><td class="num"><b>' + num(r[1]) + (mp.unit || '') + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
+      if (k === 'streets' && t.safety) h += streetSafety(t.safety);
       if (c.projects) h += '<section class="block"><h2>Affordable housing projects</h2><div class="scroll"><table><thead><tr><th>Project</th><th>Status</th><th>Finish date DC lists</th><th>District</th><th class="num">Affordable homes</th></tr></thead><tbody>' + t.projects.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + p.status + '</td><td>' + (p.end ? new Date(p.end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Not listed') + '</td><td>' + p.smd + '</td><td class="num"><b>' + num(p.units) + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
     }
     h += '<section class="note"><h2>About these numbers</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t ? '<button class="btn" data-act="csv" data-k="' + k + '">Download these figures</button>' : '') + '</div></section>';
     h += '<div class="more" role="navigation" aria-label="Other topics">' + ORDER.filter(function (o) { return o !== k; }).map(function (o) { return '<a href="#/' + o + '">' + icon(o) + T[o].name + '</a>'; }).join('') + '</div></div></article>';
     main.innerHTML = h;
+  }
+  // from the Street Safety dashboard, which counts these once a day
+  function streetSafety(s) {
+    var U = T.streets.board[1], st = s.busStreets.map(function (b) { return b.replace(/ ST NW$/, ' Street').toLowerCase().replace('street', 'Street'); }).sort().join(' and '), row = function (a, v, n, to, link) { return '<div><dt>' + a + '</dt><dd>' + v + '<small>' + n + ' <a href="' + U + '#' + to + '">' + link + '</a></small></dd></div>'; };
+    return '<section class="block"><h2>What protects people</h2><dl class="facts across">' + row('Signals that let walkers go first', s.head + ' of ' + s.signals, num(s.audible) + ' have an audible walk signal.', 'crossings', 'See every crossing') + row('Sidewalks in poor or failed shape', s.walkBad + '%', 'By DDOT’s rating.', 'sidewalks', 'See the worst blocks') + row('Traffic cameras', num(s.live), (s.cameras > s.live ? num(s.cameras - s.live) + ' more being set up. ' : '') + num(s.humps) + ' speed humps.', 'speed', 'See speed and cameras') +
+      row('Streets with bus lanes', num(s.busStreets.length), 'Parts of ' + st + '.', 'bikes', 'See bike and bus lanes') + row('Unfinished street projects', num(s.work), 'Repaving, sidewalks, crosswalks and bus priority.', 'work', 'See planned work') + row('Open requests to DDOT', num(s.open), 'Signs, signals, potholes, sidewalks and more.', 'asks', 'See requests') + '</dl></section>' +
+      '<section class="block"><h2>Crossings with the most injury crashes</h2><p>Since ' + s.first + '. Busy crossings tend to have more crashes because more people use them.</p><div class="scroll"><table><thead><tr><th>Crossing</th><th class="num">Injury crashes</th><th class="num">Someone walking hurt</th><th class="num">Someone biking hurt</th><th>Walkers go first</th><th>District</th></tr></thead><tbody>' + s.top.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td class="num"><b>' + num(r.hurt) + '</b></td><td class="num">' + num(r.walk) + '</td><td class="num">' + num(r.bike) + '</td><td>' + (!r.signal ? 'No signal' : r.head ? 'Yes' : 'No') + '</td><td>' + r.smd.join(', ') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="fine"><a href="' + U + '#maps">See every injury crash on the map</a></p></section>';
   }
   var DOTS = ['#7a1f2b', '#c8632f', '#3b6a3e', '#8fae3f', '#2c5c74', '#5fa3c4', '#d9a11f', '#5c3350'];
   function placesPage(t) {
