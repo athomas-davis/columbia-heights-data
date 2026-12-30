@@ -304,12 +304,12 @@
   }
   var QA = [
     ['Where do these numbers come from?', 'Mostly from records DC agencies publish on <a href="https://opendata.dc.gov">Open Data DC</a>. Health estimates come from the CDC. Each topic page names its source, and <a href="#/about">About the data</a> explains how things are counted.'],
-    ['How often are they updated?', 'Every morning, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts are updated by hand, and each shows its date.'],
+    ['How often are they updated?', 'Every morning, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts are updated manually because those data are not located in Open Data DC yet, and each shows its latest entry date.'],
     ['Why is a number different from one I saw somewhere else?', 'Usually because of the area or the dates. These pages cover only the ten districts of ANC 1A, while many reports use wards or ZIP codes. DC also corrects its records after posting them.'],
     ['If a number went up, does that mean things got worse?', 'Not always. More 311 requests can mean more problems, or more neighbors speaking up. Comparing with all of DC, shown on each topic page, helps you tell a local change from a citywide one.'],
-    ['How do I report a problem on my block?', 'Call 311 or go to <a href="https://311.dc.gov">311.dc.gov</a>. In an emergency, call 911. This site shows requests but cannot take them.'],
+    ['How do I report a problem on my block?', 'Call 311 or go to <a href="https://311.dc.gov">311.dc.gov</a>. In an emergency, call 911. This site shows requests but cannot take them. You can also <a href="#/district">contact your Commissioner</a> and share the problem with them.'],
     ['Who is my commissioner?', 'Type your address under <a href="#/district">Find your district</a>. Each of the ten districts elects one Advisory Neighborhood Commissioner.'],
-    ['Can I read this in another language?', 'Yes. Choose from the Language menu at the top of any page. Google translates the page by computer, so there may be mistakes. For help in your language with a DC service, ask the agency for a free interpreter.'],
+    ['Can I read this in another language?', 'Yes. Choose from the Language menu at the top of any page. Google translates the page by computer, so there may be mistakes.'],
     ['Can I download the data?', 'Yes. Every topic with yearly figures has a “Download these figures” button, and the <a href="#/scorecard">scorecard</a> downloads as one table.'],
     ['I need help using this site, or a different format. Who do I contact?', 'Write to <a href="mailto:' + cfg.feedback + '" translate="no">' + cfg.feedback + '</a>. Say what format you need and, if you use one, which assistive technology.']
   ];
