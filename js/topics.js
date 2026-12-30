@@ -13,7 +13,7 @@
   var pair = function (t, a, y) { return whole(t, y, moved(a.n, a.prior, y)); };
   var OD = 'https://opendata.dc.gov/search?q=';
   var T = {
-    safer: { name: 'Safety', color: '#1e2747', unit: ['reported crime', 'reported crimes'], ask: 'Crimes reported to police in Columbia Heights',
+    safer: { name: 'Public Safety', color: '#1e2747', unit: ['reported crime', 'reported crimes'], ask: 'Crimes reported to police in Columbia Heights',
       icon: P('<path d="M24 5l15 5v12c0 10-6.5 17-15 21C15.5 39 9 32 9 22V10z"/><path d="M17 23.500l5 5 9.5-10"/>'),
       head: ['Offense', 'Reports'], partsTitle: 'By offense', fact: function (t) { return num(t.n) + ' reported crimes'; },
       facts: function (t, y) { return [['Violent crimes', num(t.violent.n), pair(t, t.violent, y) + '. Homicide, sexual abuse, robbery, and assault with a dangerous weapon.'], ['Property crimes', num(t.property.n), pair(t, t.property, y) + '. Theft, burglary, stolen vehicles, and arson.']]
