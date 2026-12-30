@@ -45,9 +45,15 @@
     // move: DC has it in the wrong spot. drop: no longer there. add: missing from DC's list.
     placeFixes: {
       parks: {
-        rename: { 'Columbia Heights': 'Girard Street Park' },
+        // same names as the Clean and Green dashboard
+        rename: { 'Columbia Heights': 'Girard Street Park', 'Monroe Park': '11th and Monroe Park (Trolley Park)', 'Triangle Park RES 323A': 'Park Road Triangle Park (RES 323A)' },
         drop: ['Justice Park'],   // DC still lists the old site at 1421 Euclid St NW, now apartments
-        add: [{ name: 'Columbia Heights Dog Park (11th and Bark)', smd: '1A06', x: -77.0284, y: 38.93147 }]
+        add: [
+          { name: 'Columbia Heights Dog Park (11th and Bark)', smd: '1A06', x: -77.02844, y: 38.93161 },
+          { name: 'Columbia Heights Green', smd: '1A06', x: -77.02784, y: 38.93127 },
+          { name: 'Gibbons Park (16th & Park Rd Triangle)', smd: '1A05', x: -77.03622, y: 38.93137 },
+          { name: '16th & Irving Triangle Park', smd: '1A03', x: -77.03635, y: 38.92861 }
+        ]
       },
       markets: { move: { 'FRESHFARM Columbia Heights': { smd: '1A06', x: -77.0325, y: 38.92965 } } }   // Civic Plaza
     },
