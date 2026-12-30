@@ -103,16 +103,13 @@
   function scene(kind) {
     if (kind === 'f') return '<img src="img/card-housing.svg?v=2" alt="" width="400" height="240">';
     if (kind === 'd') return '<img src="img/card-safety.svg?v=2" alt="" width="400" height="240">';
-    var sky = { a: '#f8c96f', b: '#cfe0c4', c: '#e6dbe6', e: '#f0d3e1' }[kind], g = '', x = 0, ks = { a: ['gable', 'turret', 'cornice', 'mansard', 'porch', 'turret'], b: ['cornice', 'gable', 'turret'], c: [], e: [] }[kind];
+    var sky = { a: '#f8c96f', b: '#cfe0c4', c: '#e6dbe6', e: '#f0d3e1' }[kind], g = '', x = 0, ks = { a: ['gable', 'turret', 'cornice', 'mansard', 'porch', 'turret'], c: [], e: [] }[kind];
     var st = function (i) { return { fill: ['#1c8c8a', '#d2553a', '#fffaf0', '#922f67', '#fffaf0', '#1c8c8a'][i], stroke: '#1e2747', sw: 2, win: i === 2 || i === 4 ? '#c9d3e6' : '#f8c96f', winStroke: 1, door: i === 2 || i === 4 ? '#d2553a' : '#1e2747', roof: '#1e2747', floor: 34 }; };
+    if (kind === 'b') return cleanStreet(sky, st);
     ks.forEach(function (k, i) { var w = 62; g += H.house(k, 14 + x, w, [118, 158, 134, 150, 112, 164][i], 214, st(i)); x += w + 1; });
     if (kind === 'a') {
       var bub = function (x, y, w, h, f, inner) { return '<path d="M' + x + ' ' + y + 'h' + w + 'v' + h + 'h' + -(w * .5) + 'l-13 15v-15h' + -(w * .5 - 13) + 'z" fill="' + f + '" stroke="#1e2747" stroke-width="2.5" stroke-linejoin="round"/>' + inner; };
       g += bub(26, 24, 84, 42, '#fff', '<path d="M38 39h60M38 51h38" stroke="#d2553a" stroke-width="4" stroke-linecap="round"/>') + bub(196, 14, 74, 40, '#1e2747', '<path d="M208 28h50M208 40h30" stroke="#f8c96f" stroke-width="4" stroke-linecap="round"/>');
-    }
-    if (kind === 'b') {
-      var tree = function (x, s, c) { return '<path d="M' + x + ' 214v' + -78 * s + 'M' + x + ' ' + (214 - 50 * s) + 'l' + 14 * s + ' ' + -15 * s + '" stroke="#1e2747" stroke-width="5" stroke-linecap="round"/><g fill="' + c + '" stroke="#24452a" stroke-width="2.5"><path d="M' + (x - 34 * s) + ' ' + (214 - 74 * s) + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 6 * s + ' ' + -40 * s + 'a' + 27 * s + ' ' + 27 * s + ' 0 0 1 ' + 52 * s + ' ' + -6 * s + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 14 * s + ' ' + 42 * s + 'a' + 18 * s + ' ' + 14 * s + ' 0 0 1 ' + -34 * s + ' ' + 9 * s + 'a' + 20 * s + ' ' + 14 * s + ' 0 0 1 ' + -38 * s + ' ' + -5 * s + 'z"/></g>'; };
-      g += tree(248, 1.25, '#5d8f58') + tree(335, .95, '#3b6a3e') + '<path d="M279 214l-4-40h32l-4 40z" fill="#171c2e"/><path d="M272 172h38" stroke="#171c2e" stroke-width="6" stroke-linecap="round"/><path d="M284 182l1.5 24M297 182l-1.5 24" stroke="#cfe0c4" stroke-width="2.5"/>';
     }
     if (kind === 'e') {   // neighbors, some of them picked out by color
       [['#922f67', 40, 1.05], ['#1e2747', 92, 1.2], ['#fff', 146, .95], ['#922f67', 200, 1.25], ['#1c8c8a', 254, .78], ['#1e2747', 306, 1.1], ['#fff', 360, 1.18]].forEach(function (q) { var s = q[2], y = 214; g += '<g fill="' + q[0] + '" stroke="#1e2747" stroke-width="2.5"><circle cx="' + q[1] + '" cy="' + (y - 101 * s) + '" r="' + 15 * s + '"/><path d="M' + (q[1] - 23 * s) + ' ' + y + 'V' + (y - 58 * s) + 'c0-' + 14 * s + ' ' + 9 * s + '-' + 22 * s + ' ' + 23 * s + '-' + 22 * s + 's' + 23 * s + ' ' + 8 * s + ' ' + 23 * s + ' ' + 22 * s + 'V' + y + 'z"/></g>'; });
@@ -122,6 +119,30 @@
       ORDER.slice(0, 5).forEach(function (k, i) { var y = 48 + i * 28; g += '<circle cx="72" cy="' + (y + 6) + '" r="9" fill="' + T[k].color + '"/><path d="M94 ' + (y + 6) + 'h' + [92, 70, 104, 60, 84][i] + '" stroke="#c9d0d7" stroke-width="7" stroke-linecap="round"/><path d="M222 ' + y + 'h' + [104, 48, 82, 34, 112][i] + 'v12h' + -[104, 48, 82, 34, 112][i] + 'z" fill="' + T[k].color + '"/>'; });
     }
     return '<svg viewBox="0 0 400 240" aria-hidden="true"><path fill="' + sky + '" d="M0 0h400v240H0z"/>' + g + (kind === 'c' ? '' : '<path d="M0 214h400v26H0z" fill="#1e2747"/>') + '</svg>';
+  }
+  // Clean and Green: two DPW collection trucks (white cab, orange body) working a tree-lined block
+  function cleanStreet(sky, st) {
+    var g = '', NAVY = '#1e2747';
+    var tree = function (x, s, c) { var y = 138; return '<path d="M' + x + ' ' + y + 'v' + -78 * s + 'M' + x + ' ' + (y - 50 * s) + 'l' + 14 * s + ' ' + -15 * s + '" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/><path fill="' + c + '" stroke="#24452a" stroke-width="2" d="M' + (x - 34 * s) + ' ' + (y - 74 * s) + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 6 * s + ' ' + -40 * s + 'a' + 27 * s + ' ' + 27 * s + ' 0 0 1 ' + 52 * s + ' ' + -6 * s + 'a' + 22 * s + ' ' + 22 * s + ' 0 0 1 ' + 14 * s + ' ' + 42 * s + 'a' + 18 * s + ' ' + 14 * s + ' 0 0 1 ' + -34 * s + ' ' + 9 * s + 'a' + 20 * s + ' ' + 14 * s + ' 0 0 1 ' + -38 * s + ' ' + -5 * s + 'z"/>'; };
+    [['cornice', 82, 0], ['gable', 112, 1], ['turret', 98, 2]].forEach(function (q, i) { var o = st(q[2]); o.floor = 28; g += H.house(q[0], 10 + i * 55, 54, q[1], 138, o); });
+    g += tree(218, .88, '#5d8f58') + tree(284, .76, '#3b6a3e') + tree(343, .9, '#5d8f58');
+    var wheel = function (x) { return '<circle cx="' + x + '" cy="-10.5" r="10.5" fill="#12182e" stroke="#fff" stroke-width="1.6"/><circle cx="' + x + '" cy="-10.5" r="4" fill="#c6cfe5"/>'; };
+    var truck = function (x) {
+      return '<g transform="translate(' + x + ' 197)" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round">' +
+        '<path d="M12-18H156v8H12z" fill="#4d5a7d"/>' +
+        '<path d="M26-62L12-58 1-32V-16H26z" fill="#d9661f"/><path d="M4-31h13v9H4z" fill="' + NAVY + '" stroke="none"/>' +   // hopper at the back
+        '<path d="M26-64H108q6 0 6 6V-18H26z" fill="#ee7a2b"/>' +
+        '<path d="M37-63V-19M103-63V-19" fill="none" stroke="#b9500f" stroke-width="2.4"/>' +
+        '<text x="70" y="-34" text-anchor="middle" font-size="22" font-weight="800" fill="' + NAVY + '" stroke="none" letter-spacing=".5">DPW</text>' +
+        '<path d="M119-52h31q5 0 6 5l3 18v17H119z" fill="#fff"/>' +
+        '<path d="M140-46h9.500l3 16H140z" fill="#c9d3e6" stroke-width="1.6"/><path d="M124-46h11v16h-11z" fill="#c9d3e6" stroke-width="1.6"/>' +
+        '<path d="M124-25h11" fill="none" stroke-width="1.6"/><path d="M127-57h12v5h-12z" fill="#f0a83a" stroke-width="1.6"/>' +
+        '<path d="M154-22h5v6h-5z" fill="#f8c96f" stroke-width="1.2"/>' + wheel(37) + wheel(61) + wheel(137) + '</g>';
+    };
+    var cart = function (x) { return '<g transform="translate(' + x + ' 197)" stroke="' + NAVY + '" stroke-width="1.8" stroke-linejoin="round"><path d="M-9-25H9L6.500-2H-6.500z" fill="#3b7a4a"/><path d="M-11-30H11v5H-11z" fill="#2c5f39"/><circle cx="-6" cy="-3" r="3" fill="#12182e"/></g>'; };
+    return '<svg viewBox="0 0 400 240" aria-hidden="true"><path fill="' + sky + '" d="M0 0h400v240H0z"/>' + g +
+      '<path fill="#d9d5cd" d="M0 138h400v9H0z"/><path fill="#3a4568" d="M0 146h400v94H0z"/><path d="M0 146h400" stroke="' + NAVY + '" stroke-width="2"/>' +
+      truck(12) + cart(196) + truck(217) + '</svg>';
   }
   var BOARDS = [
     ['a', 'DC 311 Requests dashboard', 'Every 311 request on a map, what is overdue, how agencies do, and grades for each agency and district.', 'https://dc311.columbiaheightsdata.com/'],
