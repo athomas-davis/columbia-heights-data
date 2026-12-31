@@ -1,5 +1,6 @@
 name: Food inspections
 on:
+  push: { branches: [food-inspections], paths: [scripts/food-inspections.js, .github/workflows/food-inspections.yml] }   # first run only, removed before this goes live
   schedule: [{ cron: '45 10 * * 1,4' }]   # Mondays and Thursdays. DC Health posts about once a week
   workflow_dispatch:
     inputs:
@@ -14,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node scripts/food-inspections.js "$MOST"
-        env: { MOST: "${{ inputs.most || '150' }}" }
+        env: { MOST: "${{ inputs.most || (github.event_name == 'push' && '900') || '150' }}" }
       - run: |
           git config user.name "food inspections"
           git config user.email "actions@users.noreply.github.com"
