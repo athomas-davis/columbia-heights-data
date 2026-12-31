@@ -1,6 +1,5 @@
 name: Food inspections
 on:
-  push: { branches: [food-inspections] }   # TEMPORARY
   schedule: [{ cron: '45 10 * * 1,4' }]   # Mondays and Thursdays. DC Health posts about once a week
   workflow_dispatch:
     inputs:
@@ -18,7 +17,7 @@ jobs:
         continue-on-error: true   # the inspections still save if this one has a bad day
         run: node scripts/vending.js
       - run: node scripts/food-inspections.js "$MOST"
-        env: { MOST: "${{ inputs.most || '5' }}" }
+        env: { MOST: "${{ inputs.most || '150' }}" }
       - run: |
           git config user.name "food inspections"
           git config user.email "actions@users.noreply.github.com"

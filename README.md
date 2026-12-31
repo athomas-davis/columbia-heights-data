@@ -20,6 +20,7 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 | Everything else on the DC economy page, copied in by hand | `js/dc-economy.js` (the block at the top says what comes out when), then update `checked` |
 | Commissioners, by term | `js/config.js` (`terms`) |
 | Food inspections: how a business is matched, how many reports are read | `scripts/food-inspections.js` |
+| Street vending counts on the Food inspections page | Nothing. `scripts/vending.js` counts them on Mondays and Thursdays into `data/vending.json` |
 | Food inspections: wording | `js/food.js` |
 | Languages in the menu | `js/config.js` (`languages`). Google Translate loads only after a visitor picks one |
 | Feedback form on or off | `js/config.js` (`showFeedback`) |
@@ -37,5 +38,6 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 - In January the site stays on the year just ended.
 - Tree cover is added up from census blocks, because DC's by-district tree cover table uses the pre-2023 districts.
 - Food inspections come from DC Health's public site, which has no download. `Actions > Food inspections` runs Mondays and Thursdays, takes the lists for Ward 1 and the wards around it, keeps addresses that DC's address list puts in ANC 1A, and reads new reports one at a time. People's names, phone numbers and emails are never saved. To fill in three years at once, run it by hand with a higher number of reports.
+- Street vending licenses are counted once per license number, and by DC's ANC label for the registered address. Spot applications are counted if their point on the city's Street Vendors map is in ANC 1A. Only totals are saved, because the license records carry owners' names and home addresses.
 
 Typeface: Overpass (Open Font License, in `fonts/`).
