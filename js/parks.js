@@ -20,11 +20,14 @@ var CHParks = (function () {
   }
   function start() {
     var el = box.querySelector('.pcanvas'); map = L.map(el, { scrollWheelZoom: false, zoomSnap: .25, zoomDelta: .75, minZoom: 13.5, maxZoom: 19, zoomControl: false }); L.control.zoom({ zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' }).addTo(map);
-    [['mask', 340], ['edge', 350], ['parks', 420], ['spots', 450], ['names', 460]].forEach(function (n) { var p = map.createPane(n[0]); p.style.zIndex = n[1]; if (n[0] === 'mask' || n[0] === 'edge' || n[0] === 'names') p.style.pointerEvents = 'none'; });
+    [['mask', 340], ['edge', 350], ['marks', 360], ['parks', 420], ['spots', 450], ['names', 460]].forEach(function (n) { var p = map.createPane(n[0]); p.style.zIndex = n[1]; if (n[0] === 'mask' || n[0] === 'edge' || n[0] === 'marks' || n[0] === 'names') p.style.pointerEvents = 'none'; });
     L.tileLayer('https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/DC_Basemap_LightGray_WebMercator/MapServer/tile/{z}/{y}/{x}', { attribution: 'Street map: DC GIS', maxZoom: 20, maxNativeZoom: 19 }).addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     L.polygon([[[38.85, -77.15], [38.85, -76.9], [39, -76.9], [39, -77.15]]].concat.apply([[[38.85, -77.15], [38.85, -76.9], [39, -76.9], [39, -77.15]]], D.edge.map(function (s) { return ll(s.rings); })), { pane: 'mask', stroke: false, fillColor: '#f4f2ec', fillOpacity: .55, interactive: false }).addTo(map);
     D.edge.forEach(function (s) { L.polygon(ll(s.rings), { pane: 'edge', fill: false, color: '#525a70', weight: 1.2, opacity: .6, interactive: false }).addTo(map); });
     canvas = L.svg({ pane: 'spots' }); layer = L.layerGroup().addTo(map); fit();
+    // district numbers, kept clear of the parks and the circles where there is room
+    var busy = D.reqs.map(function (r) { return [r[7], r[8]]; }).concat([].concat.apply([], D.parks.map(function (p) { return p.rings[0]; }))), seen = {}; busy = busy.filter(function (p) { var k = p[0].toFixed(4) + p[1].toFixed(4); return seen[k] ? false : seen[k] = 1; });
+    D.edge.forEach(function (s) { s.spot = CHBiz.open(s, busy); }); CHBiz.number(D.edge, map);
     var back = L.control({ position: 'topright' }); back.onAdd = function () { var b = L.DomUtil.create('button', 'pwhole'); b.type = 'button'; b.textContent = 'All parks'; L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', function () { choose(-1, true); }); return b; }; back.addTo(map);
     map.on('click', function () { map.scrollWheelZoom.enable(); }); map.on('mouseout', function () { map.scrollWheelZoom.disable(); }); map.on('zoomend', function () { box.querySelector('.pcanvas').classList.toggle('near', map.getZoom() >= 16); });
   }
