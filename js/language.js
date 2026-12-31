@@ -21,7 +21,7 @@
       if (started) location.reload(); else draw(null);
       return;
     }
-    save(code); draw(code);
+    save(code); draw(code); if (window.chKeepTranslated) window.chKeepTranslated();
     if (!started) {
       started = true;
       window.chTranslate = function () { new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,' + L.map(function (l) { return l[0]; }).join(), autoDisplay: false }, 'gt'); };

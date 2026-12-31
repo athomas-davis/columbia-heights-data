@@ -27,13 +27,30 @@
   function open(on) { btn.parentNode.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); }
   function fail() { started = false; save(null); draw(null); menu.querySelector('p').textContent = 'The translator did not load. Check your connection and try again.'; open(true); }
 
+  /* When a page redraws words that Google has already translated, Google leaves them in English.
+   * So keep each translation as it appears, and use it again for the same words. */
+  var known = new Map(), filled = new Set(), waiting = [], timer;
+  function learn(records) {
+    var by = new Map();
+    records.forEach(function (m) { if (m.type !== 'childList') return; var o = by.get(m.target) || { t: [], f: [] };
+      [].forEach.call(m.removedNodes, function (n) { if (n.nodeType === 3 && n.data.trim()) o.t.push(n); }); [].forEach.call(m.addedNodes, function (n) { if (n.nodeName === 'FONT') o.f.push(n); }); by.set(m.target, o); });
+    by.forEach(function (o) { if (o.f.length && o.f.length === o.t.length) o.t.forEach(function (n, i) { known.set(n.data.trim(), o.f[i]); }); });
+  }
+  function refill() {
+    var list = waiting; waiting = [];
+    list.forEach(function (root) { if (!root.isConnected) return; var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { var k = n.data.trim(), f = known.get(k), up = n.parentNode; if (!f || filled.has(n) || up.closest('font,.notranslate,script,style')) continue; var t = f.textContent.trim(); if (!t || t === k) continue; n.chEnglish = n.data; filled.add(n); n.data = n.data.replace(k, function () { return t; }); } });
+    filled.forEach(function (n) { if (!n.isConnected) filled.delete(n); });
+  }
+  function forget() { known.clear(); filled.forEach(function (n) { n.data = n.chEnglish; }); filled.clear(); }
+
   /* Google swaps each piece of text for its own <font> tags. That can break two things on these pages. */
   function protect() {
     // 1. A drop-down choice with no value of its own is read by its label, which would change with the language.
     var fix = function (root) { if (root.querySelectorAll) [].forEach.call(root.querySelectorAll('option:not([value])'), function (o) { o.setAttribute('value', o.textContent.trim()); }); if (root.nodeName === 'OPTION' && !root.hasAttribute('value')) root.setAttribute('value', root.textContent.trim()); }; fix(document);
     // Names, addresses in the lookup lists and district labels stay as they are.
     var keep = function (root) { if (root.querySelectorAll) [].forEach.call(root.querySelectorAll('[role="listbox"],.smdname,.leaflet-control-attribution,a[href^="mailto:"]'), function (e) { e.setAttribute('translate', 'no'); e.classList.add('notranslate'); }); }; keep(document);
-    new MutationObserver(function (l) { l.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.nodeName !== 'FONT') { fix(n); keep(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function (l) { learn(l); l.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.nodeName !== 'FONT') { fix(n); keep(n); waiting.push(n); } }); }); if (waiting.length) { clearTimeout(timer); timer = setTimeout(refill, 500); } }).observe(document.body, { childList: true, subtree: true });
     // 2. Clean and Green keeps hold of its text and errors when that text has been swapped out. Point it to the replacement.
     var N = Node.prototype, rm = N.removeChild, ins = N.insertBefore, rep = N.replaceChild, val = Object.getOwnPropertyDescriptor(N, 'nodeValue'), font = function (n) { return n && n.nodeName === 'FONT' ? n : null; };
     N.removeChild = function (c) { if (c && c.nodeType === 3 && c.parentNode === this) { var f = font(c.previousSibling) || font(c.nextSibling); if (f) c.chFont = f; } if (c && c.parentNode !== this) { if (c.chFont && c.chFont.parentNode === this) { rm.call(this, c.chFont); return c; } return c; } return rm.call(this, c); };
@@ -41,12 +58,14 @@
     N.insertBefore = function (a, b) { if (b && b.parentNode !== this) b = b.chFont && b.chFont.parentNode === this ? b.chFont : null; return ins.call(this, a, b); };
     Object.defineProperty(N, 'nodeValue', { configurable: true, enumerable: true, get: val.get, set: function (v) { val.set.call(this, v); if (this.nodeType === 3 && !this.parentNode && this.chFont && this.chFont.parentNode) this.chFont.textContent = v; } });
   }
+  // the hub's own menu uses these two as well
+  window.chKeepTranslated = function () { if (!window.chProtected) { window.chProtected = true; protect(); } forget(); };
   function set(code) {
     if (code === 'en') {
       save(null); ['', ';domain=' + location.hostname, ';domain=.' + location.hostname, ';domain=.' + ROOT].forEach(function (d) { document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/' + d; });
       if (started) location.reload(); else draw(null); return;
     }
-    save(code); draw(code);
+    save(code); draw(code); forget();
     if (!started) {
       started = true; if (!window.chProtected) { window.chProtected = true; protect(); }
       if (!document.getElementById('gt')) { var g = document.createElement('div'); g.id = 'gt'; document.body.appendChild(g); }
