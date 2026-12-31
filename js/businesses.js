@@ -56,10 +56,18 @@ var CHBiz = (function () {
     D.edge.forEach(function (s) { s.mark.getElement().classList.toggle('dim', !!smd && smd !== s.id); });
     D.edge.forEach(function (s) { edges[s.id].setStyle(s.id === smd ? { weight: 3, opacity: 1, color: '#161d38', fillOpacity: .06 } : { weight: 1.2, opacity: .6, color: '#525a70', fillOpacity: 0 }); });
   }
+  // the main license only. Side licenses (tobacco, medicine, packaged food, general business) show when there is nothing else, and shops keep "general business"
+  var SIDE = /^(General business|Packaged food|Over-the-counter medicine|Tobacco sales)$/, LISTS = { 'Bank': 'DC’s list of banks', 'Credit union': 'DC’s list of credit unions', 'Hotel or inn': 'DC’s list of hotels', 'Full-service grocery': 'DC’s list of grocery stores' };
+  function filed(p) {
+    var seen = p.k.indexOf('Health inspections') >= 0, l = p.k.filter(function (k) { return k !== 'Health inspections' && !LISTS[k]; }), main = l.filter(function (k) { return !SIDE.test(k) || p.c === 2 && k === 'General business'; }); if (main.length) l = main;
+    l = l.filter(function (k) { return !/^Liquor/.test(k); }).concat(l.filter(function (k) { return /^Liquor/.test(k); }));
+    if (!l.length) { var on = p.k.filter(function (k) { return LISTS[k]; })[0]; return on ? 'On ' + LISTS[on] : ''; }
+    return seen ? 'From DC’s health inspections: ' + l.join('; ') : (l.length > 1 ? 'DC licenses: ' : 'DC license: ') + l.map(function (k) { return k.replace('Liquor license (', 'Liquor ('); }).join('; ');
+  }
   function choose(k, move) {
     var p = D.places[k]; sel = k; if (move) { map.closePopup(); map.setView([p.y, p.x], Math.max(17.75, map.getZoom()), { animate: false }); if (window.innerWidth < 940) box.querySelector('.pfilters').scrollIntoView({ block: 'start' }); }
     paint(); var who = member ? member(p.s) : null;
-    L.popup({ className: 'ppop', maxWidth: 300, offset: [0, -6] }).setLatLng(dots[k].getLatLng()).setContent('<b translate="no">' + esc(p.n) + '</b><p>' + esc(D.cats[p.c]) + '<br><span translate="no">' + esc(nice(p.a)) + ' NW</span></p><p>District ' + p.s + (typeof who === 'string' ? ', Commissioner <span translate="no">' + esc(who) + '</span>' : '') + '</p><p><small>On file with DC: ' + esc(p.k.join('; ')) + '</small></p>').openOn(map);
+    L.popup({ className: 'ppop', maxWidth: 300, offset: [0, -6] }).setLatLng(dots[k].getLatLng()).setContent('<b translate="no">' + esc(p.n) + '</b><p>' + esc(D.cats[p.c]) + '<br><span translate="no">' + esc(nice(p.a)) + ' NW</span></p><p>District ' + p.s + (typeof who === 'string' ? ', Commissioner <span translate="no">' + esc(who) + '</span>' : '') + '</p><p><small>' + esc(filed(p)) + '</small></p>').openOn(map);
   }
   function panel() {
     var l = D.places.filter(function (p) { return fits(p); }), narrow = cat >= 0 || smd || words, h = '<h3>' + many(l.length, 'business', 'businesses') + (smd ? ' in district ' + smd : ' in Columbia Heights') + '</h3>';
@@ -78,5 +86,5 @@ var CHBiz = (function () {
     var say = function (t) { return '<section class="block"><h2>' + TITLE + '</h2><p>' + t + '</p></section>'; }; box = document.createElement('div'); box.innerHTML = say('Loading the map'); spot.replaceWith(box);
     need().then(function () { shell(); start(); draw(); }).catch(function () { loading = null; box.innerHTML = say('The map did not load. Refresh the page to try again.'); box = null; });
   }
-  return { show: show, open: open, number: number };
+  return { show: show, filed: filed, open: open, number: number };
 })();
