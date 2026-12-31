@@ -5,6 +5,7 @@ on:
     inputs:
       most: { description: 'Most reports to read this time', default: '150' }
 permissions: { contents: write }
+concurrency: { group: site-data, cancel-in-progress: false }   # the two data jobs take turns, so they never save at the same moment
 jobs:
   read:
     runs-on: ubuntu-latest
