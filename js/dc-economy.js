@@ -84,8 +84,8 @@
     for (var i = 0; i < n; i += per) { var yr = i / per, tight = small && yr % 2; if (!tight) out += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i ? 'middle' : 'start') + '">' + (D.from + yr) + '</text>'; }
     v.forEach(function (q, i) { if (q == null) { gap = true; return; } d += (gap ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(q).toFixed(1); gap = false; });
     out += '<path d="' + d + '" fill="none" stroke="var(--t)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
-    var tail = v.slice(-5).filter(function (q) { return q != null; }), end = v[n - 1], above = Math.max.apply(0, tail) - end < end - Math.min.apply(0, tail);
-    out += '<circle cx="' + x(n - 1).toFixed(1) + '" cy="' + y(v[n - 1]).toFixed(1) + '" r="5" fill="var(--t)" stroke="#fff" stroke-width="2"/><text class="end" x="' + W + '" y="' + (y(end) + (above ? -14 : 24)).toFixed(1) + '" text-anchor="end">' + o.tip(v[n - 1]) + '</text>';
+    var tail = v.slice(-6).filter(function (q) { return q != null; }), end = v[n - 1], above = Math.max.apply(0, tail) - end < end - Math.min.apply(0, tail);
+    out += '<circle cx="' + x(n - 1).toFixed(1) + '" cy="' + y(v[n - 1]).toFixed(1) + '" r="5" fill="var(--t)" stroke="#fff" stroke-width="2"/><text class="end" x="' + W + '" y="' + (above ? y(Math.max.apply(0, tail)) - 12 : y(end) + 24).toFixed(1) + '" text-anchor="end">' + o.tip(v[n - 1]) + '</text>';
     out += v.map(function (q, i) { return '<rect class="slot" x="' + (x(i) - slot / 2).toFixed(1) + '" y="' + t + '" width="' + slot.toFixed(1) + '" height="' + (H - b - t) + '" data-tip="' + called(i) + ': ' + (q == null ? 'no survey that month' : o.tip(q)) + '"/>'; }).join('');
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="' + label + '">' + out + '</svg>';
   }
