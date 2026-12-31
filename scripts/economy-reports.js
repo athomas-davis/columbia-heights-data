@@ -33,7 +33,8 @@ const row = (page, re) => { const l = page && page.split('\n').find(x => re.test
 const pages = (readings, re) => readings.map(r => r.find(p => re.test(p)));
 function trend(readings) {
   const month = agree(readings.map(r => { const m = r[0].match(new RegExp('Trends:?\\s+(' + M + ')\\s+(20\\d\\d)', 'i')); return m ? ym(m[1], m[2]) : null; }), 'the report’s month');
-  return { month, office: office(readings), hotel: hotel(readings, month), taxYears: taxYears(readings) };
+  const r = { month, missed: [] }; for (const [k, f] of [['office', office], ['hotel', hotel], ['taxYears', taxYears]]) try { r[k] = f(readings, month); } catch (e) { r.missed.push([k, e.message]); }   // one bad table does not hold back the others
+  return r;
 }
 function office(readings) {   // Table 12. A row is: quarter, buildings, inventory, change, occupied, change, vacant, percent vacant, rent ...
   const P = pages(readings, /DC commercial office space/i), rows = P.map(p => { const o = {}; (p || '').split('\n').forEach(l => { const m = l.match(/^\W*(20\d\d)\s?q([1-4])\s+(.*)$/); if (m && !o[m[1] + ' q' + m[2]]) { const t = m[3].split(/\s+/).map(n); if (t.length > 6) o[m[1] + ' q' + m[2]] = t; } }); return o; });
@@ -64,13 +65,14 @@ function taxYears(readings) {   // Table 20, whole fiscal years. The parts must 
 function forecast(text, had) {
   const d = text.match(new RegExp('^\\s*(' + M + ') (\\d{1,2}), (20\\d\\d)\\s*$', 'm')), re = text.match(new RegExp('Re:\\s+(' + M + ') (20\\d\\d) Revenue Estimate', 'i')); must(d && re, 'The revenue letter has no date or title'); const name = re[1] + ' ' + re[2], date = ym(d[1], d[3]) + '-' + d[2].padStart(2, '0');
   const next = new Date(Date.parse(date + 'T12:00:00Z') + 864e5), fy = next.getUTCFullYear() + (next.getUTCMonth() > 8 ? 1 : 0);   // the fiscal year under way, or starting the next day
-  const L = text.split('\n'), i = L.findIndex(l => new RegExp('^\\s*' + name + ' Revenue Estimate\\s+[\\d(]').test(l));
-  if (i < 0) { const same = text.slice(0, 6000).replace(/\s+/g, ' ').match(new RegExp('unchanged from the (' + M + ') (20\\d\\d)', 'i')); must(same && had && had.year === fy && ym(same[1], same[2]) === had.set, 'The ' + name + ' letter has no table that can be read'); return Object.assign({}, had, { said: date, same: true }); }
-  let y = null; for (let k = i; k >= 0 && !y; k--) { const f = [...L[k].matchAll(/FY ?(20\d\d)/g)].map(m => +m[1]); if (f.length > 3) y = f; } must(y && y.every((v, k) => !k || v === y[k - 1] + 1), 'The revenue letter’s years cannot be read');
-  const nums = l => (l.match(/\(?-?\$?\d[\d,]*\.\d+\)?/g) || []).map(s => (/^\(|-/.test(s) ? -1 : 1) * +s.replace(/[^\d.]/g, '')), v = nums(L[i].replace(name, '')); must(v.length === y.length, 'The revenue letter’s table has a gap');
-  const a = L.slice(i, i + 8).find(l => /^\s*Amount\s/.test(l)), ch = a ? nums(a) : []; must(ch.length >= y.length - 1, 'The revenue letter does not give the yearly change'); const tail = ch.slice(-(y.length - 1)); tail.forEach((c, k) => must(Math.abs(v[k + 1] - v[k] - c) < .16, 'The revenue letter’s table does not match its own yearly change'));
-  const at = y.indexOf(fy); must(at >= 0 && (at || ch.length === y.length), 'The revenue letter does not cover fiscal ' + fy); const before = at ? v[at - 1] : Math.round((v[0] - ch[0]) * 10) / 10; must(v[at] > 5000 && v[at] < 25000 && Math.abs(v[at] / before - 1) < .25, 'The revenue letter’s figures look wrong');
-  return { said: date, set: ym(re[1], re[2]), year: fy, next: v[at], now: before };
+  const L = text.split('\n'), nums = l => (l.match(/\(?-?\$?\d[\d,]*(\.\d+)?\)?/g) || []).map(x => (/^\(|-/.test(x) ? -1 : 1) * +x.replace(/[^\d.]/g, '')), at = q => L.findIndex(l => q.test(l));
+  const i = at(/^\s*LOCAL FUND REVENUE\s+\d+,\d{3},\d{3}/);   // Table 1, in thousands. A letter that changes nothing can come without it
+  if (i < 0) { const same = text.slice(0, 6000).replace(/\s+/g, ' ').match(new RegExp('unchanged from the (' + M + ') (20\\d\\d)', 'i')); must(same && had && had.year === fy && ym(same[1], same[2]) === had.set, 'The ' + name + ' letter has no table that can be read'); return { said: date, set: ym(re[1], re[2]), year: had.year, next: had.next, now: had.now }; }
+  let y = null; for (let k = i; k >= 0 && !y; k--) if (/^\s*(FY ?20\d\d\s+){4,}/.test(L[k] + ' ')) y = [...L[k].matchAll(/FY ?(20\d\d)/g)].map(m => +m[1]); must(y && y.every((v, k) => !k || v === y[k - 1] + 1), 'The revenue letter’s years cannot be read');
+  const get = q => nums(L[at(q)] || ''), v = nums(L[i]), gross = get(/^\s*GROSS REVENUE\s+\d+,/), other = get(/^\s*OTHER FUNDS\s+\d+,/), pct = get(/^\s*LOCAL FUND REVENUE\s+-?\d+\.\d%/); must([v, gross, other, pct].every(q => q.length === y.length), 'The revenue letter’s table has a gap');
+  v.forEach((q, k) => { must(Math.abs(gross[k] - q - other[k]) < 5, 'The revenue letter’s table does not add up'); if (k) must(Math.abs((q / v[k - 1] - 1) * 100 - pct[k]) < .06, 'The revenue letter’s table does not match its own yearly change'); });
+  const c = y.indexOf(fy); must(c > 0, 'The revenue letter does not cover fiscal ' + fy + ' and the year before'); must(v[c] > 5e6 && v[c] < 25e6 && Math.abs(v[c] / v[c - 1] - 1) < .25, 'The revenue letter’s figures look wrong'); const mil = q => Math.round(q / 100) / 10;
+  return { said: date, set: ym(re[1], re[2]), year: fy, next: mil(v[c]), now: mil(v[c - 1]) };
 }
 
 function ratings(html) {

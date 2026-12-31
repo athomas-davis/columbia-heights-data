@@ -226,11 +226,18 @@
       var mp = c.map || { title: 'By district', values: function (t) { return t.smd; }, label: c.unit[1].charAt(0).toUpperCase() + c.unit[1].slice(1) }, v = mp.values(t);
       if (smds) h += '<section class="block"><h2>' + mp.title + '</h2>' + (mp.note ? '<p>' + mp.note + '</p>' : '') + '<div class="mapwrap"><div class="map">' + map({ values: v, color: c.color, unit: mp.unit }) + '</div><table><thead><tr><th>District</th><th class="barc"></th><th class="num">' + mp.label + '</th></tr></thead><tbody>' + smds.map(function (s) { return [s.id, v[s.id] || 0]; }).sort(function (a, b) { return b[1] - a[1]; }).map(function (r, i, all) { return '<tr data-smd="' + r[0] + '"><td>' + r[0] + '</td><td class="barc"><span class="b" style="width:' + (r[1] / (all[0][1] || 1) * 100).toFixed(1) + '%"></span></td><td class="num"><b>' + num(r[1]) + (mp.unit || '') + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
       if (k === 'streets' && t.safety) h += streetSafety(t.safety);
+      if (k === 'safer') h += funding();
       if (c.projects) h += '<section class="block"><h2>Affordable housing projects</h2><div class="scroll"><table><thead><tr><th>Project</th><th>Status</th><th>Finish date DC lists</th><th>District</th><th class="num">Affordable homes</th></tr></thead><tbody>' + t.projects.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + p.status + '</td><td>' + (p.end ? new Date(p.end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Not listed') + '</td><td>' + p.smd + '</td><td class="num"><b>' + num(p.units) + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
     }
+    if (k === 'economy' || k === 'health') h += CHFood.link;
     h += '<section class="note"><h2>About these numbers</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t || c.csv ? '<button class="btn" data-act="csv" data-k="' + k + '">Download these figures</button>' : '') + '</div></section>';
     h += '<div class="more" role="navigation" aria-label="Other topics">' + PAGES.filter(function (o) { return o !== k; }).map(function (o) { return '<a href="#/' + o + '">' + icon(o) + T[o].name + '</a>'; }).join('') + '</div></div></article>';
     main.innerHTML = h;
+  }
+  function funding() {
+    var f = cfg.funding;
+    return '<section class="block"><h2>Who is funded for safety work</h2><p>City grants to groups that work in Columbia Heights or have their office here. DC does not say how many neighbors the wider grants reach.</p><div class="scroll"><table><thead><tr><th>Work</th><th>Group</th><th class="num">Amount</th><th>Where</th><th>When</th><th>Source</th></tr></thead><tbody>' + f.rows.map(function (r) { var s = f.sources[r[5]]; return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="num">' + (r[4] ? '<b>$' + num(r[4]) + '</b>' : 'Not published') + '</td><td>' + r[2] + '</td><td>' + (r[3] || f.year) + '</td><td><a href="' + s[1] + '">' + s[0] + '</a></td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<p class="fine">We found no city record of who holds the Ward 1 violence intervention grant today, so it is not listed. DC <a href="https://onse.dc.gov/page/fy26-group-violence-reduction-strategy-grant">reopened that grant</a> to new applicants in March 2026 and <a href="https://onse.dc.gov/page/fy27-group-violence-reduction-strategy-gvrs-grant">offered up to about $600,000</a> for the year that began in October.</p><p class="fine">DC posts these grants in separate lists and announcements. We put them together by hand on ' + day(f.checked + 'T12:00:00') + '.</p></section>';
   }
   // from the Street Safety dashboard, which counts these once a day
   function streetSafety(s) {
@@ -315,7 +322,7 @@
   }
   var QA = [
     ['Where do these numbers come from?', 'Mostly from records DC agencies publish on <a href="https://opendata.dc.gov">Open Data DC</a>. Health estimates come from the CDC. Each topic page names its source, and the <a href="#/about">About page</a> explains how things are counted.'],
-    ['How often are they updated?', 'Every morning, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts, and the figures on DC’s economy, are updated manually because those data are not located in Open Data DC yet, and each shows its latest entry date.'],
+    ['How often are they updated?', 'Once a day, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts are updated manually because those data are not located in Open Data DC yet, and each shows its latest entry date. The DC economy page adds most figures when their sources publish them.'],
     ['Why is a number different from one I saw somewhere else?', 'Usually because of the area or the dates. These pages cover only the ten districts of ANC 1A, while many reports use wards or ZIP codes. DC also corrects its records after posting them.'],
     ['If a number went up, does that mean things got worse?', 'Not always. More 311 requests can mean more problems, or more neighbors speaking up. Comparing with all of DC, shown on each topic page, helps you tell a local change from a citywide one.'],
     ['How do I report a problem on my block?', 'Call 311 or go to <a href="https://311.dc.gov">311.dc.gov</a>. In an emergency, call 911. This site shows requests but cannot take them. You can also <a href="#/district">contact your Commissioner</a> and share the problem with them.'],
@@ -401,7 +408,7 @@
   }
   function route(quiet) {
     var k = location.hash.replace(/^#\/?/, '') || 'home', y = window.scrollY;
-    if (T[k]) topic(k); else if (k === 'scorecard') scorecard(); else if (k === 'about') about(); else home();
+    if (T[k]) topic(k); else if (k === 'scorecard') scorecard(); else if (k === 'about') about(); else if (k === 'food') CHFood.show(main); else home();
     var jump = { dashboards: 'dashboards', district: 'district', questions: 'questions', feedback: 'feedback' }[k];
     $$('nav#nav > a').forEach(function (a) { var h = a.getAttribute('href').slice(2); if (h === (k === 'home' ? '' : k)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (quiet === true) window.scrollTo(0, y);

@@ -1,0 +1,25 @@
+name: Daily figures
+on:
+  schedule: [{ cron: '20 10 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - id: economy
+        continue-on-error: true   # the neighborhood figures still save if this one has a bad day
+        run: node scripts/economy-data.js
+      - run: node scripts/daily-data.js
+      - run: |
+          git config user.name "daily figures"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/saved.json data/economy.js
+          git diff --cached --quiet || git commit -m "Daily figures"
+          git pull --rebase -q
+          git push
+      - if: steps.economy.outcome == 'failure'
+        run: echo "The DC economy figures need a look. A source has gone two weeks without an update, or a new report could not be read. The economy step above says which." && exit 1

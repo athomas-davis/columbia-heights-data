@@ -15,9 +15,13 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 | Dashboard links, page text | `js/app.js` (`BOARDS`, `home`, `about`) |
 | How a figure is counted | `js/data.js` |
 | Overdose and homelessness counts, copied in by hand | `js/config.js` (`overdose`, `homeless`), then update `checked` |
-| DC economy page: jobs, unemployment, taxes so far, GDP, prices, pay, permits | Nothing. `scripts/economy-data.js` reads them each morning into `data/economy.js` |
-| Everything else on the DC economy page, copied in by hand | `js/dc-economy.js` (the block at the top says what comes out when), then update `checked` |
+| Who is funded for safety work, copied in by hand | `js/config.js` (`funding`), then update `checked` |
+| DC economy page, nearly all of it | Nothing. `scripts/economy-data.js` runs once a day and fills `data/economy.js`. It opens the ward file, the CFO trend report, the CFO revenue letter and the bond ratings when a new one is posted (`scripts/economy-reports.js`). If it cannot read one, the last figures stay, the page says a newer report is out, and the run is marked failed |
+| DC economy page: required savings and the yearly budget comparison, copied in by hand | `js/dc-economy.js`, once a year, when the annual report comes out about the end of January |
 | Commissioners, by term | `js/config.js` (`terms`) |
+| Food inspections: how a business is matched, how many reports are read | `scripts/food-inspections.js` |
+| Street vending counts on the Food inspections page | Nothing. `scripts/vending.js` counts them on Mondays and Thursdays into `data/vending.json` |
+| Food inspections: wording | `js/food.js` |
 | Languages in the menu | `js/config.js` (`languages`). Google Translate loads only after a visitor picks one |
 | Feedback form on or off | `js/config.js` (`showFeedback`) |
 | Logo | `img/`. `scripts/logo.js` redraws it |
@@ -33,5 +37,7 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 - Adult health figures are CDC PLACES estimates by census tract, weighted by how much of each tract's population lives inside the neighborhood.
 - In January the site stays on the year just ended.
 - Tree cover is added up from census blocks, because DC's by-district tree cover table uses the pre-2023 districts.
+- Food inspections come from DC Health's public site, which has no download. `Actions > Food inspections` runs Mondays and Thursdays, takes the lists for Ward 1 and the wards around it, keeps addresses that DC's address list puts in ANC 1A, and reads new reports one at a time. People's names, phone numbers and emails are never saved. To fill in three years at once, run it by hand with a higher number of reports.
+- Street vending licenses are counted once per license number, and by DC's ANC label for the registered address. Spot applications are counted if their point on the city's Street Vendors map is in ANC 1A. Only totals are saved, because the license records carry owners' names and home addresses.
 
 Typeface: Overpass (Open Font License, in `fonts/`).
