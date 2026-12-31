@@ -95,6 +95,18 @@
       rank: 'fourth-highest of DC Health’s neighborhoods',
       fatalSpan: 'October 2025 to September 2026', fatal: [['Columbia Heights', 7, '1 to 5'], ['All of DC', 224, 232]]
     },
+    // The Public Safety dashboard shows the same grants, with sources (js/config.js there), so change both together.
+    // [work, group, where, when, amount]; amount is 0 where DC has not published one.
+    funding: { checked: '2026-12-30', page: 'https://publicsafety.columbiaheightsdata.com/#funded', rows: [
+      ['Safe Passage, adults along school routes', 'Collaborative Solutions for Communities', 'Columbia Heights and three other areas', 'October 2026 to September 2027', 0],
+      ['Delinquency prevention', 'Multicultural Career Intern Program', 'Columbia Heights Education Campus', 'October 2026 to September 2027', 275000],
+      ['Security cameras', 'CHV Tenants Association', 'Columbia Heights Village', 'October 2025 to September 2026', 44000],
+      ['Restorative justice for young people', 'Collaborative Solutions for Communities', 'Not limited to the neighborhood', 'October 2026 to September 2027', 650000],
+      ['Legal help for crime victims', 'CARECEN', 'Not limited to the neighborhood', 'October 2026 to September 2027', 466890],
+      ['Services for adults coming home from prison', 'Collaborative Solutions for Communities', 'Not limited to the neighborhood', 'October 2026 to September 2027', 350000],
+      ['Delinquency prevention', 'Latin American Youth Center', 'Not limited to the neighborhood', 'October 2026 to September 2027', 250000],
+      ['Help for Latina survivors', 'La Clínica del Pueblo', 'Not limited to the neighborhood', 'October 2026 to September 2027', 80000]
+    ] },
     homeless: {
       checked: '2026-12-28', night: 'February 4, 2026', total: 5363, prior: 5138,
       rows: [['In emergency shelter', 3481], ['In transitional housing', 1164], ['Outside, estimated', 718]],
