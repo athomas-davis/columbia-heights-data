@@ -1,6 +1,7 @@
-name: Daily figures
+name: Daily job rehearsal
 on:
-  schedule: [{ cron: '20 10 * * *' }]
+  push: { branches: [economy-feed-test] }
+
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
