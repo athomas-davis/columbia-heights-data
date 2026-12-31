@@ -27,6 +27,6 @@
  {"match": "^sunoco", "name": "Sunoco"},
  {"match": "14th street crown", "name": "Crown"},
  {"match": "^7-eleven", "name": "7-Eleven", "group": "Groceries"},
- {"match": "^ihop", "name": "IHOP"},
- {"match": "^subway", "name": "Subway"}
+ {"match": "^subway", "name": "Subway"},
+ {"match": "^ihop", "at": "3100 14TH", "skip": true, "why": "closed, per Commissioner Thomas-Davis, December 2026"}
 ]
