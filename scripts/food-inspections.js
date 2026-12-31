@@ -75,10 +75,11 @@ const TYPES = { 'Restaurant Total': 'Restaurant', 'Marine-Food (Wholesale)': 'Se
 
 // ---- the run ----
 let jar = {};
-async function page(url, opt) {
+async function page(url, opt, tries = 2) {
   const r = await fetch(url, Object.assign({ redirect: 'follow', signal: AbortSignal.timeout(120000) }, opt, { headers: Object.assign({ 'user-agent': 'Mozilla/5.0 (compatible; neighborhood food inspection lookup)', cookie: Object.entries(jar).map(c => c.join('=')).join('; ') }, opt && opt.headers) }));
   (r.headers.getSetCookie ? r.headers.getSetCookie() : []).forEach(c => { const m = c.match(/^([^=]+)=([^;]*)/); if (m) jar[m[1]] = m[2]; });
   if (r.status === 403 || r.status === 429) { const e = new Error('DC Health’s site turned the request away (' + r.status + ').'); e.stop = true; throw e; }
+  if (r.status >= 500 && tries) { console.log('The site is busy (' + r.status + '). Waiting before one more try.'); await wait(60000 * (3 - tries)); return page(url, opt, tries - 1); }
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.text();
 }
@@ -86,7 +87,7 @@ async function main() {
   const most = +process.argv[2] || 150, now = new Date(), start = new Date(now); start.setFullYear(start.getFullYear() - 3);
   const us = d => iso(d).replace(/(\d+)-(\d+)-(\d+)/, '$2/$3/$1'), old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT)) : { places: [], titles: {} };
   const blank = await page(SITE + '?a=Inspections');
-  const ask = async ward => { const s = searchForm(blank, us(start), us(now), ward); await wait(PAUSE); return readList(s.method === 'POST' ? await page(s.url, { method: 'POST', body: s.fields }) : await page(s.url + '?' + s.fields)); };
+  const ask = async ward => { const s = searchForm(blank, us(start), us(now), ward); await wait(PAUSE * 5); return readList(s.method === 'POST' ? await page(s.url, { method: 'POST', body: s.fields }) : await page(s.url + '?' + s.fields)); };
   const list = await ask(WARD);
   if (list.length < 100) throw new Error('Only ' + list.length + ' Ward 1 businesses came back, so nothing was saved.');
   const home = new Set(list.map(p => address(p.raw, p.quad)));
