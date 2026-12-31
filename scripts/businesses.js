@@ -1,0 +1,95 @@
+/* Business locations in Columbia Heights. Saves data/businesses.json.  node scripts/businesses.js
+ * Puts DC's business, liquor, food inspection, pharmacy, bank, hotel, gas and child care lists together, one entry per business.
+ * Many licenses are registered to somebody's home. Those are counted but never saved: a place is saved only when DC's own
+ * records show it is a storefront or office (see `storefront` below). Owner names, phones, emails and home addresses are never saved. */
+const fs = require('fs'), path = require('path');
+const R = 'https://maps2.dcgis.dc.gov/dcgis/rest/services/', D = R + 'DCGIS_DATA/', OUT = path.join(__dirname, '../data/businesses.json'), wait = ms => new Promise(r => setTimeout(r, ms));
+const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'business-fixes.json')));
+async function ask(u, p) { let last; for (let i = 0; i < 8; i++) { try { const r = await fetch(u, { method: 'POST', body: new URLSearchParams({ f: 'json', ...p }), signal: AbortSignal.timeout(90000) }), j = await r.json(); if (!j.error) return j; last = JSON.stringify(j.error); } catch (e) { last = e.message; } await wait(3000 * (i + 1)); } throw new Error(u.slice(-60) + ' ' + last); }
+async function rows(u, where, fields, geo) { const out = [], id = ((await ask(u, {})).fields.find(f => f.type === 'esriFieldTypeOID') || {}).name; for (let at = 0; ; at += 1000) { const j = await ask(u + '/query', { where, outFields: fields, returnGeometry: geo ? 'true' : 'false', outSR: 4326, geometryPrecision: 6, orderByFields: id, resultOffset: at, resultRecordCount: 1000 }); out.push(...j.features); if (j.features.length < 1000) return out; } }
+const inside = (x, y, rs) => { let on = false; rs.forEach(r => { for (let i = 0, k = r.length - 1; i < r.length; k = i++) if ((r[i][1] > y) !== (r[k][1] > y) && x < (r[k][0] - r[i][0]) * (y - r[i][1]) / (r[k][1] - r[i][1]) + r[i][0]) on = !on; }); return on; };
+const tidy = s => String(s == null ? '' : s).replace(/[\u200b\u200c\ufeff]/g, '').replace(/\s+/g, ' ').trim(), blank = s => { s = tidy(s); return /^(n\/?a|none|-|null|\.)?$/i.test(s) ? '' : s; };
+const STOP = new Set('THE LLC LLP INC OF DC AND CO CORP CORPORATION COMPANY SERVICES SERVICE GROUP COLUMBIA HEIGHTS WASHINGTON CENTER FOR LP PLLC ENTERPRISES DISTRICT RESTAURANT STREET STORE DBA PARK FOOD FOODS HEALTH BAR GRILL MARKET GROCERY CAFE BAKERY SHOP HOLDINGS TOBACCO LIQUOR LIQUORS WINE DOMESTIC 14TH 11TH'.split(' '));
+const words = s => new Set(tidy(s).toUpperCase().replace(/['’.]/g, '').replace(/[^A-Z0-9 ]/g, ' ').split(' ').filter(w => w.length > 2 && !STOP.has(w))), share = (a, b) => [...a].some(w => b.has(w));
+const LOW = /^(of|and|the|at|for|de|del|la|y)$/i, KEEP = /^(DC|USA|CVS|PNC|UPS|BP|IV|II|NS|AK|PCS|DMV|QNQ|FCU|DMC|826DC|HACDC)$/i;
+// "GLORIA'S RESTAURANT INC." becomes "Gloria's Restaurant"
+function nice(s) {
+  s = tidy(s).replace(/^.* DBA /i, '').replace(/,? *\(the\)$/i, '').replace(/,? limited liability company$/i, '').replace(/[\s,]+(L\.?L\.?C|P\.?L\.?L\.?C|INC(ORPORATED)?|CORP(ORATION)?|L\.?P|P\.?C|CO|LTD|N\.?A|NATIONAL ASSOCIATION)\.?,?$/i, '').replace(/[\s,]+(L\.?L\.?C|INC|CO)\.?,?$/i, '').replace(/[\s,&]+$/, '').replace(/ ?#\s?\d+$| T-\d+$| \d{4,}$/, '');
+  if (s !== s.toUpperCase() && s !== s.toLowerCase()) return s;
+  return s.toLowerCase().split(' ').map((w, i) => KEEP.test(w) ? w.toUpperCase() : i && LOW.test(w) ? w : w.replace(/(^|[-&/(.])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase())).join(' ');
+}
+const street = s => tidy(s).split(',')[0].toUpperCase().replace(/\bST\b\.?/, 'STREET').replace(/\bRD\b\.?/, 'ROAD').replace(/\bPL\b\.?/, 'PLACE').replace(/\bAVE\b\.?/, 'AVENUE').replace(/ NW.*$/, ' NW');
+
+const CATS = ['Restaurants, cafes and bars', 'Groceries, corner stores and liquor', 'Shops', 'Hair, nails and beauty', 'Health and fitness', 'Banks', 'Offices and services', 'Nonprofits and child care'];
+// licenses only a storefront holds
+const FRONT = /^(Restaurant|Delicatessen|Grocery Store|Bakery|Food Products|Funeral|Dry Cleaner|Power Laundry|Gasoline Dealer|Parking Facility|Health Spa|Swimming Pool|Cigarette|Patent Medicine|Mattress|Billiard|Theater|Public Hall|Secondhand|Pet Shop|Massage)/i;
+// never on the map: rentals, licenses for one person or for a truck or cart, and schools
+const NEVER = /Rental|Apartment|Vacation|Short.?Term|Salesperson|Street Vend|Vending|Tour Guide|Booth|Contractor|Solicitor|School Cafeteria|Bed and Breakfast|Inn and Motel|Employer-Paid|Employment|Charitable Exempt|Attendant/i;
+const PUBLIC = /dental|medical|clinic|pharmac|fedex|smile|gym\b|fashion|tobacco/i;
+
+const SAY = { 'Patent Medicine': 'Over-the-counter medicine', 'Cigarette Sales': 'Tobacco sales', 'General Business': 'General business', 'Beauty Shop': 'Beauty shop', 'Grocery Store': 'Grocery store', 'Food Products': 'Packaged food', Delicatessen: 'Delicatessen or carryout', 'Gasoline Dealer': 'Gas station', 'Charitable Solicitation': 'Charity fundraising', Funeral: 'Funeral home', 'Power Laundry': 'Laundry', 'Dry Cleaner': 'Dry cleaner', 'Health Spa Sales': 'Gym', 'Swimming Pool': 'Swimming pool', 'Parking Facility': 'Parking', 'Mattress Sales': 'Mattress sales' };
+
+(async () => {
+  const smds = (await rows(D + 'Administrative_Other_Boundaries_WebMercator/MapServer/55', "SMD_ID LIKE '1A%'", '*', true)).map(f => ({ id: f.attributes.SMD_ID, rings: f.geometry.rings })); if (smds.length !== 10) throw new Error('expected ten districts');
+  const seat = (x, y) => (smds.find(s => inside(x, y, s.rings)) || {}).id || '', BOX = "ANC='ANC 1A'", W1 = "WARD LIKE '%1%'";
+  const lic = (await rows(R + 'FEEDS/DCRA/MapServer/13', BOX + " AND LICENSESTATUS='Active'", 'BUSINESSACTIVITY,CATEGORYSERVICETYPE,ENTITYNAME,ENTITYTRADENAME,ENTITYTYPE,PREMISEADDRESS,MAR_ID,INITIALISSUEDATE')).map(f => f.attributes);
+  const biz = lic.filter(a => !/Rental|Apartment|Vacation|Short.?Term|Housing/i.test(a.BUSINESSACTIVITY + ' ' + (/Inn|Bed/.test(a.BUSINESSACTIVITY) ? '' : a.CATEGORYSERVICETYPE))); if (biz.length < 200) throw new Error('only ' + biz.length + ' business licenses; keeping the last good file');
+  const G = D + 'Business_Goods_and_Service_WebMercator/MapServer/';
+  const [abc, bank, cu, gas, food, hotel, rx, care, zone] = await Promise.all([rows(D + 'Business_Licensing_and_Grants_WebMercator/MapServer/5', BOX, 'APPLICANT,TRADE_NAME,TYPE,STATUS,ADDRESS,MAR_ID'), rows(G + 0, W1, 'NAME,ADDRESS,MAR_ID'), rows(G + 37, W1, 'NAME,ADDRESS,MAR_ID'), rows(G + 3, W1, 'NAME,ADDRESS,MAR_ID'), rows(G + 4, W1, 'STORENAME,ADDRESS,MAR_ID,PRESENT26'), rows(G + 6, "ZIPCODE IN ('20009','20010','20001','20011')", 'NAME,ADDRESS,MAR_ID'), rows(G + 9, W1, 'NAME,ADDRESS,MAR_ID'), rows(D + 'Public_Service_WebMercator/MapServer/33', '1=1', 'NAME,ADDRESS,LICENSE_NUMBER,MARID'),
+    ask(D + 'Planning_Landuse_and_Zoning_WebMercator/MapServer/32/query', { where: '1=1', outFields: 'ZONING_LABEL', geometry: '-77.0375,38.9215,-77.0225,38.938', geometryType: 'esriGeometryEnvelope', inSR: 4326, outSR: 4326, geometryPrecision: 6 }).then(j => j.features)]);
+  // the address each record points to: where it is, and whether DC calls it a home
+  const ids = [...new Set([].concat(biz.map(a => a.MAR_ID), ...[abc, bank, cu, gas, food, hotel, rx, care].map(l => l.map(f => f.attributes.MAR_ID || f.attributes.MARID))).map(Number).filter(Boolean))], at = {};
+  for (let i = 0; i < ids.length; i += 100) (await ask(D + 'Location_WebMercator/MapServer/0/query', { where: 'MAR_ID IN (' + ids.slice(i, i + 100) + ')', outFields: 'MAR_ID,ADDRESS,RESIDENTIAL_TYPE,HOUSING_UNIT_COUNT,LATITUDE,LONGITUDE', returnGeometry: 'false' })).features.forEach(f => { const a = f.attributes; at[a.MAR_ID] = { id: a.MAR_ID, address: a.ADDRESS, home: a.RESIDENTIAL_TYPE, units: a.HOUSING_UNIT_COUNT || 0, x: a.LONGITUDE, y: a.LATITUDE, smd: seat(a.LONGITUDE, a.LATITUDE), zone: (zone.find(z => inside(a.LONGITUDE, a.LATITUDE, z.geometry.rings)) || { attributes: {} }).attributes.ZONING_LABEL || '' }; });
+  // certificates of occupancy say what a space may be used for, and by whom
+  const homes = [...new Set(biz.map(a => +a.MAR_ID).filter(Boolean))], cofo = {};
+  for (let i = 0; i < homes.length; i += 80) (await ask(D + 'Business_Licensing_and_Grants_WebMercator/MapServer/46/query', { where: 'MAR_ID IN (' + homes.slice(i, i + 80) + ')', outFields: 'MAR_ID,ISSUE_DATE,PERMISSION_GRANTED_TO,DESCRIPTION_OF_OCCUPANCY,APPROVED_BUILDING_CODE_USE', returnGeometry: 'false' })).features.forEach(f => (cofo[+f.attributes.MAR_ID] = cofo[+f.attributes.MAR_ID] || []).push(f.attributes));
+
+  const list = [], left = { home: 0, vendor: 0 };
+  // one business often holds several licenses: join them when the address and a name match
+  function add(m, b) { const here = list.filter(p => p.m === m.id), w = words(b.names.join(' ')), same = here.find(p => share(p.w, w) || p.names.some(n => b.names.some(k => nice(n).toUpperCase() === nice(k).toUpperCase()))); if (same) { b.kinds.forEach(k => same.kinds.includes(k) || same.kinds.push(k)); w.forEach(x => same.w.add(x)); same.names.push(...b.names); same.src.push(b.src); same.use = same.use || b.use; if (b.rank > same.rank) { same.name = b.name; same.rank = b.rank; } if (b.since && (!same.since || b.since < same.since)) same.since = b.since; return; } list.push({ ...b, m: m.id, w, src: [b.src] }); }
+  const from = (l, kind, src, name) => l.forEach(f => { const a = f.attributes, m = at[+(a.MAR_ID || a.MARID)]; if (!m || !m.smd) return; const n = name ? name(a) : a.NAME; if (n) add(m, { name: n, names: [n], kinds: [typeof kind === 'function' ? kind(a) : kind], rank: 3, src }); });
+  from(bank, 'Bank', 'bank'); from(cu, 'Credit union', 'bank'); from(gas, 'Gas station', 'gas'); from(food, 'Full-service grocery', 'grocery', a => /^y/i.test(a.PRESENT26 || '') ? a.STORENAME : ''); from(hotel, 'Hotel or inn', 'hotel'); from(rx, 'Pharmacy', 'pharmacy'); from(care.filter(f => /^CDC/.test(f.attributes.LICENSE_NUMBER)), 'Child care center', 'care');
+  abc.forEach(f => { const a = f.attributes, m = at[+a.MAR_ID]; if (a.STATUS === 'Active' && m && m.smd) add(m, { name: blank(a.TRADE_NAME) || a.APPLICANT, names: [a.TRADE_NAME, a.APPLICANT].map(blank).filter(Boolean), kinds: ['Liquor: ' + tidy(a.TYPE).replace(/^Retail ?- ?/, '')], rank: 4, src: 'liquor' }); });
+  const storefront = (a, m) => {
+    const act = tidy(a.BUSINESSACTIVITY), trade = blank(a.ENTITYTRADENAME), w = words(trade + ' ' + a.ENTITYNAME), hit = (cofo[m.id] || []).filter(c => share(w, words(c.PERMISSION_GRANTED_TO)) && !/flat|dwelling|apartment|family/i.test(c.DESCRIPTION_OF_OCCUPANCY + ' ' + c.APPROVED_BUILDING_CODE_USE)).sort((p, q) => q.ISSUE_DATE - p.ISSUE_DATE)[0], use = hit ? tidy(hit.DESCRIPTION_OF_OCCUPANCY + ' ' + (hit.APPROVED_BUILDING_CODE_USE || '')) : '';
+    const known = list.some(p => p.m === m.id && share(p.w, w)), shopZone = /^(MU|NC|ARTS|PDR|D)-/.test(m.zone), unit = /\b(APT|UNIT|#)|, *(?!SUITE|STE|M1|\d{5})[A-Z]?\d+[A-Z]?,/i.test(tidy(a.PREMISEADDRESS)), person = /Sole/i.test(a.ENTITYTYPE || '') && !trade && !/\b(INC|LLC|DBA|GROUP|CENTER|ASSOCIATES|SALON|NAILS?)\b/i.test(a.ENTITYNAME || '');
+    if (FIX.some(k => k.keep && new RegExp(k.match, 'i').test(trade + ' ' + a.ENTITYNAME) && m.address.startsWith(k.at))) return { use };
+    if (person && !FRONT.test(act)) return null;
+    if (FRONT.test(act) || hit || known) return { use };
+    if (m.home === 'NON RESIDENTIAL') return { use };
+    if (/^Beauty|Barber/i.test(act)) return shopZone ? { use } : null;
+    if (PUBLIC.test(trade + ' ' + a.ENTITYNAME) && shopZone) return { use };
+    return shopZone && m.units <= 1 && !unit ? { use } : null; };
+  biz.forEach(a => { const m = at[+a.MAR_ID], act = tidy(a.BUSINESSACTIVITY).replace(/ \(.*\)$/, '').replace(/ Establishment$/, ''); if (/Vend/i.test(act + a.CATEGORYSERVICETYPE)) { left.vendor++; return; } if (NEVER.test(act)) { if (!/School/.test(act)) left.home++; return; } const s = m && m.smd && storefront(a, m); if (!s) { left.home++; if (process.argv[2]) (global.LOST = global.LOST || []).push([a.BUSINESSACTIVITY, a.ENTITYTRADENAME, a.ENTITYNAME, a.PREMISEADDRESS, m && m.home, m && m.units, m && m.zone, m && m.smd].join(' | ')); return; }
+    if (street(a.PREMISEADDRESS).split(' ')[0] !== street(m.address).split(' ')[0]) { console.log('address does not match: ' + a.PREMISEADDRESS + ' / ' + m.address); return; }
+    const trade = blank(a.ENTITYTRADENAME), ent = blank(a.ENTITYNAME), sole = /Sole/i.test(a.ENTITYTYPE || ''); add(m, { name: trade || (sole && !/\b(INC|GROUP|CENTER|ASSOCIATES|SALON|NAILS?|DBA)\b/i.test(ent) ? '' : ent), names: [trade, ent].filter(Boolean), kinds: [act], use: s.use, rank: trade ? 2 : 1, src: 'license', since: a.INITIALISSUEDATE || null }); });
+
+  // join what is left: records that turn out to share a name, one gas station listed twice, and one business with the doors side by side
+  const no = p => +(at[p.m].address.match(/^\d+/) || [0])[0], way = p => at[p.m].address.replace(/^\d+ /, ''), full = p => p.names.map(n => nice(n).toUpperCase()), pump = p => p.kinds.some(k => /^Gas/.test(k));
+  for (let i = 0; i < list.length; i++) for (let j = list.length - 1; j > i; j--) { const p = list[i], q = list[j]; if (!(p.m === q.m ? share(p.w, q.w) || pump(p) || pump(q) : way(p) === way(q) && Math.abs(no(p) - no(q)) <= 6 && full(p).some(n => full(q).includes(n)))) continue;
+    q.kinds.forEach(k => p.kinds.includes(k) || p.kinds.push(k)); q.w.forEach(x => p.w.add(x)); p.names.push(...q.names); p.use = p.use || q.use; if (!p.src.includes('gas') && (q.src.includes('gas') || q.rank > p.rank)) p.name = q.name; list.splice(j, 1); j = list.length; }
+
+  // a food business filed under a company name: use the name on the door from the health inspections, or the one other place there
+  const insp = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/food.json'))).places, eat = p => p.kinds.some(k => /^(Restaurant|Delicatessen|Bakery|Grocery|Food Products|Caterers|Liquor)/.test(k));
+  for (const p of [...list]) { if (p.rank > 1 || !eat(p)) continue; const here = list.filter(q => q !== p && q.m === p.m && q.rank > 1 && eat(q)), doors = insp.filter(q => street(q.address) === street(at[p.m].address) && !here.some(h => share(words(q.name), h.w)));
+    const hit = doors.find(q => share(words(q.name), p.w)) || (doors.length === 1 && !here.length ? doors[0] : null); if (hit) { p.door = p.name; p.name = hit.name; p.rank = 2; continue; }
+    if (here.length === 1 && at[p.m].units < 100 && !/^(3100 14TH|1400 IRVING)/.test(at[p.m].address)) { p.kinds.forEach(k => here[0].kinds.includes(k) || here[0].kinds.push(k)); list.splice(list.indexOf(p), 1); console.log('joined ' + (p.name || 'unnamed') + ' to ' + here[0].name); } }
+
+  // open food businesses that the license list misses: inspected in the last 18 months, and no match at that address
+  const SQ = s => nice(s).toUpperCase().replace(/[^A-Z0-9]/g, ''), since = new Date(Date.now() - 548 * 864e5).toISOString().slice(0, 10), more = insp.filter(q => q.smd && !/School|Unlicensed/i.test(q.type) && q.visits.some(v => v.date >= since) && !list.some(p => street(at[p.m].address) === street(q.address) && (share(words(q.name), p.w) || p.names.concat(p.name).some(n => SQ(n).startsWith(SQ(q.name)) || SQ(q.name).startsWith(SQ(n))))));
+  if (more.length) (await ask(D + 'Location_WebMercator/MapServer/0/query', { where: "ADDRESS IN ('" + more.map(q => street(q.address)).join("','") + "')", outFields: 'MAR_ID,ADDRESS,LATITUDE,LONGITUDE', returnGeometry: 'false' })).features.forEach(f => { const a = f.attributes; at[a.MAR_ID] = at[a.MAR_ID] || { id: a.MAR_ID, address: a.ADDRESS, x: a.LONGITUDE, y: a.LATITUDE, smd: seat(a.LONGITUDE, a.LATITUDE) }; more.filter(q => street(q.address) === a.ADDRESS && at[a.MAR_ID].smd).forEach(q => { if (list.some(p => p.m === a.MAR_ID && SQ(p.name) === SQ(q.name))) return; list.push({ m: a.MAR_ID, name: q.name, names: [q.name], w: words(q.name), kinds: [q.type === 'Caterer' ? 'Caterers' : q.type, 'Health inspections'], src: ['food'], rank: 2 }); console.log('from inspections: ' + q.name); }); });
+
+  const has = (p, r) => p.kinds.some(k => r.test(k));
+  function cat(p) { const n = p.names.join(' ') + ' ' + p.name, u = p.use || '', t = n + ' ' + u;
+    if (has(p, /^(Bank|Credit union)/)) return 5; if (has(p, /Child care/)) return 7; if (has(p, /^Pharmacy|Health Spa/) && !/target|giant/i.test(n)) return 4; if (has(p, /^Gas|Gasoline|Funeral|Dry Cleaner|Laundry|Parking|Hotel/)) return 6;
+    if (has(p, /^Full-service|^Grocery|Liquor: .*(Grocery|Liquor Store|Beer and Wine)/)) return /target/i.test(n) ? 2 : 1; if (has(p, /^Charit/) ) return 7; if (has(p, /^(Restaurant|Bakery)|Liquor/)) return /target/i.test(n) ? 2 : 0; if (has(p, /^Delicatessen/)) return 0;
+    if (has(p, /^Beauty|Barber/)) return 3; if (/pharmac|dental|smile|medical|clinic|therap|counsel|wellness|gym|fitness|sports club|health/i.test(n)) return 4; if (/\bbank\b/i.test(n)) return 5; if (/tobacco|grocery|market|mart\b|liquor/i.test(n)) return 1;
+    if (/salon|barber|nail|beauty|spa\b|hair/i.test(t)) return 3; if (/retail|clothing|variety|store|shop|fashion|navy|marshalls|burlington|phone|t-mobile|dispensary|apparel|party/i.test(t)) return 2; if (has(p, /^Food Products|Cigarette/)) return 1; if (/Nonprofit/.test(p.type || '')) return 7; return 6; }
+  const npo = new Set(biz.filter(a => /Nonprofit|Non-P/i.test(a.ENTITYTYPE || '')).map(a => nice(a.ENTITYNAME)));
+  const out = list.map(p => { const m = at[p.m], f = FIX.find(k => new RegExp(k.match, 'i').test([p.name, ...p.names].join(' ; ')) && (!k.at || m.address.startsWith(k.at))) || {}; if (f.skip) return null; if (p.names.some(n => npo.has(nice(n)))) p.type = 'Nonprofit';
+    const c = f.group ? CATS.findIndex(k => k.startsWith(f.group)) : cat(p); return { n: f.name || nice(p.name), c, k: [...new Set(p.kinds.map(k => SAY[k] || (/^Liquor: /.test(k) ? 'Liquor license (' + k.slice(8).toLowerCase() + ')' : k)))], a: m.address.replace(/ NW$/, ''), s: m.smd, y: +m.y.toFixed(6), x: +m.x.toFixed(6) }; }).filter(Boolean).sort((a, b) => a.n.localeCompare(b.n)).filter((p, i, l) => { const q = l.slice(0, i).find(k => k.n === p.n && k.a === p.a); if (q) { p.k.forEach(k => q.k.includes(k) || q.k.push(k)); q.c = Math.max(q.c, p.c); } return !q; });
+  if (out.length < 120) throw new Error('only ' + out.length + ' places; keeping the last good file');
+  const o = { made: Date.now(), cats: CATS, licenses: biz.length, left, edge: smds.map(s => ({ id: s.id, rings: s.rings.map(r => r.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)])) })), places: out };
+  fs.writeFileSync(OUT, JSON.stringify(o)); console.log('saved ' + out.length + ' places, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB; not mapped', left); if (process.argv[2]) CATS.forEach((c, i) => { console.log('\n## ' + c); out.filter(p => p.c === i).forEach(p => console.log((p.n || '???') + ' | ' + p.k.join(', ') + ' | ' + p.a + ' | ' + p.s)); });
+  if (process.argv[2] === 'lost') console.log(LOST.join('\n'));
+})().catch(e => { console.error(e); process.exit(1); });

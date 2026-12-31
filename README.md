@@ -27,6 +27,8 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 | Logo | `img/`. `scripts/logo.js` redraws it |
 
 ### Parks map
+`scripts/businesses.js` runs each day and saves `data/businesses.json` for the map on the Local economy page. It joins DC's business, liquor, pharmacy, bank, gas, hotel, grocery and child care records, one entry per business. Most licenses here are registered to somebody's home, so a place is saved only when DC's records show a storefront or office: a storefront license, a non-residential address, a matching certificate of occupancy, or a single-unit building on a commercial block. Everything else is only counted. To correct a name, move a business to another group, leave one out or add one the rule missed, edit `scripts/business-fixes.json`. Run `node scripts/businesses.js show` to print the list.
+
 `scripts/parks.js` runs each day and saves `data/parks.json`: park outlines and the 311 requests since 2023 for each. Park names are in its `NAMES` and `EXTRA` lists, and match the Clean and Green dashboard. Four outlines DC does not list as parks are in `scripts/park-outlines.json`. The map is `js/parks.js`.
 
 `node scripts/bundle.js out.html` packs the site into a single file.

@@ -226,6 +226,7 @@
       if (c.extra && (t[c.extra.key] || []).length) h += '<section class="block"><h2>' + c.extra.title + '</h2>' + (c.extra.note ? '<p>' + c.extra.note + '</p>' : '') + table(t[c.extra.key], c.extra.head, k, c.extra.single) + '</section>';
       var mp = c.map || { title: 'By district', values: function (t) { return t.smd; }, label: c.unit[1].charAt(0).toUpperCase() + c.unit[1].slice(1) }, v = mp.values(t);
       if (smds) h += '<section class="block"><h2>' + mp.title + '</h2>' + (mp.note ? '<p>' + mp.note + '</p>' : '') + '<div class="mapwrap"><div class="map">' + map({ values: v, color: c.color, unit: mp.unit }) + '</div><table><thead><tr><th>District</th><th class="barc"></th><th class="num">' + mp.label + '</th></tr></thead><tbody>' + smds.map(function (s) { return [s.id, v[s.id] || 0]; }).sort(function (a, b) { return b[1] - a[1]; }).map(function (r, i, all) { return '<tr data-smd="' + r[0] + '"><td>' + r[0] + '</td><td class="barc"><span class="b" style="width:' + (r[1] / (all[0][1] || 1) * 100).toFixed(1) + '%"></span></td><td class="num"><b>' + num(r[1]) + (mp.unit || '') + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
+      if (k === 'economy') h += '<div id="bizmap"></div>';
       if (k === 'streets' && t.safety) h += streetSafety(t.safety);
       if (k === 'safer') h += funding();
       if (c.projects) h += '<section class="block"><h2>Affordable housing projects</h2><div class="scroll"><table><thead><tr><th>Project</th><th>Status</th><th>Finish date DC lists</th><th>District</th><th class="num">Affordable homes</th></tr></thead><tbody>' + t.projects.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + p.status + '</td><td>' + (p.end ? new Date(p.end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Not listed') + '</td><td>' + p.smd + '</td><td class="num"><b>' + num(p.units) + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
@@ -233,7 +234,7 @@
     if (k === 'economy' || k === 'health') h += CHFood.link;
     h += '<section class="note"><h2>About these numbers</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t || c.csv ? '<button class="btn" data-act="csv" data-k="' + k + '">Download these figures</button>' : '') + '</div></section>';
     h += '<div class="more" role="navigation" aria-label="Other topics">' + PAGES.filter(function (o) { return o !== k; }).map(function (o) { return '<a href="#/' + o + '">' + icon(o) + T[o].name + '</a>'; }).join('') + '</div></div></article>';
-    main.innerHTML = h; if (k === 'greener') CHParks.show($('#parkmap'), function (id) { return seats()[id]; });
+    main.innerHTML = h; if (k === 'greener') CHParks.show($('#parkmap'), function (id) { return seats()[id]; }); if (k === 'economy') CHBiz.show($('#bizmap'), function (id) { return seats()[id]; });
   }
   function funding() {
     var f = cfg.funding;

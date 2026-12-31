@@ -17,10 +17,12 @@ jobs:
       - run: node scripts/daily-data.js
       - run: node scripts/parks.js
         continue-on-error: true   # keeps the last good parks file
+      - run: node scripts/businesses.js
+        continue-on-error: true   # keeps the last good business file
       - run: |
           git config user.name "daily figures"
           git config user.email "actions@users.noreply.github.com"
-          git add data/saved.json data/economy.js data/parks.json
+          git add data/saved.json data/economy.js data/parks.json data/businesses.json
           git diff --cached --quiet || git commit -m "Daily figures"
           git pull --rebase -q
           git push
