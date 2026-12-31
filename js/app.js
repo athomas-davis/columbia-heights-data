@@ -322,7 +322,7 @@
   }
   var QA = [
     ['Where do these numbers come from?', 'Mostly from records DC agencies publish on <a href="https://opendata.dc.gov">Open Data DC</a>. Health estimates come from the CDC. Each topic page names its source, and the <a href="#/about">About page</a> explains how things are counted.'],
-    ['How often are they updated?', 'Every morning, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts, and the figures on DC’s economy, are updated manually because those data are not located in Open Data DC yet, and each shows its latest entry date.'],
+    ['How often are they updated?', 'Once a day, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts are updated manually because those data are not located in Open Data DC yet, and each shows its latest entry date. The DC economy page adds most figures when their sources publish them.'],
     ['Why is a number different from one I saw somewhere else?', 'Usually because of the area or the dates. These pages cover only the ten districts of ANC 1A, while many reports use wards or ZIP codes. DC also corrects its records after posting them.'],
     ['If a number went up, does that mean things got worse?', 'Not always. More 311 requests can mean more problems, or more neighbors speaking up. Comparing with all of DC, shown on each topic page, helps you tell a local change from a citywide one.'],
     ['How do I report a problem on my block?', 'Call 311 or go to <a href="https://311.dc.gov">311.dc.gov</a>. In an emergency, call 911. This site shows requests but cannot take them. You can also <a href="#/district">contact your Commissioner</a> and share the problem with them.'],

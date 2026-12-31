@@ -5,8 +5,11 @@
      gdp      Bureau of Economic Analysis, through FRED
      prices   Bureau of Labor Statistics, Washington area
      pay      Bureau of Labor Statistics, private jobs in DC
-     permits  Open Data DC (Department of Buildings), beside the Census Bureau's count of homes approved, through FRED */
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), out = path.join(__dirname, '../data/economy.js'), HEAD = 'window.CHEconomy = ', FROM = 2019;
+     permits  Open Data DC (Department of Buildings), beside the Census Bureau's count of homes approved, through FRED
+   Four more come from reports DC posts as documents (scripts/economy-reports.js). Each day this looks at the page where DC lists
+   them, and reads a report only when a new one is there:
+     wards, trend (offices, hotels, taxes by fiscal year), forecast, ratings */
+const R = require('./economy-reports'), fs = require('fs'), path = require('path'), zlib = require('zlib'), out = path.join(__dirname, '../data/economy.js'), HEAD = 'window.CHEconomy = ', FROM = 2019;
 const today = new Date().toISOString().slice(0, 10), year = +today.slice(0, 4);
 let old = {}; try { old = JSON.parse(fs.readFileSync(out, 'utf8').slice(HEAD.length).replace(/;\s*$/, '')); } catch (e) {}
 
@@ -82,12 +85,44 @@ async function permits() {   // twelve full months, ending with the newest month
   must(r.buildings.every(n => n > 30 && n < 3000) && r.homes.every(n => n > 100), 'The permit counts look wrong'); return r;
 }
 
+// a report already read stays as it is. A new one that cannot be read is named in d.unread, which the page shows, and the saved figures stay.
+let unread = {}, alarm = false;
+async function stamp(url) { const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(60000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; daily figures)' } }); must(r.ok, r.status + ' from ' + new URL(url).host); return r.headers.get('last-modified') || ''; }
+async function wards() {
+  const page = 'https://does.dc.gov/page/latest-monthly-statistics', url = R.links((await get(page)).toString(), page, /ward[^/]*\.pdf$/i)[0]; must(url, 'DOES lists no ward file'); const at = await stamp(url), had = old.wards; if (had && had.url === url && had.at === at) return fresh(had, had.month, 100, 'Ward unemployment');
+  unread.wards = { url }; const r = R.wards(R.pdfText(await get(url))); must(!had || r.month >= had.month, 'The ward file went back to ' + r.month);
+  if (had && r.month === back(had.month, -1)) r.wards.forEach((w, i) => must(Math.abs(w[0] / had.wards[i][0] - 1) < .12 && Math.abs(w[1] / had.wards[i][1] - 1) < .6, 'Ward ' + (i + 1) + ' moved too far in a month'));
+  const id = ['LAUST110000000000006', 'LAUST110000000000004'], o = await bls(id, +r.month.slice(0, 4) - 1), sum = i => r.wards.reduce((s, w) => s + w[i], 0);   // the eight wards against the Bureau of Labor Statistics count for all of DC
+  id.forEach((k, i) => { const q = o[k].find(x => x[0] === r.month); must(q, 'BLS has no DC count for ' + r.month); must(Math.abs(sum(i) / q[1] - 1) < (i ? .05 : .02), 'The wards add up to ' + sum(i) + ' and BLS counts ' + q[1]); });
+  delete unread.wards; return Object.assign(r, { url, at });
+}
+const fresh = (had, month, days, what) => { recent([[month]], days, what); return had; };
+async function trend() {
+  const page = 'https://ora-cfo.dc.gov/page/economic-and-revenue-trends', name = u => { const m = u.match(/trend-reports?-([a-z]+)-(20\d\d)$/); return R.ym(m[1], m[2]); };
+  const all = R.links((await get(page)).toString(), page, /trend-reports?-[a-z]+-20\d\d$/).sort((a, b) => name(a) < name(b) ? 1 : -1), had = old.trend; if (!all.length && had) return fresh(had, had.month, 75, 'The CFO trend report'); must(all.length, 'The CFO lists no trend report');   // the list is empty for a few weeks each January
+  const url = all[0], month = name(url); if (had && month < had.month) return fresh(had, had.month, 75, 'The CFO trend report'); if (!had || had.url !== url) unread.trend = { url, month };
+  const pdf = R.links((await get(url)).toString(), url, /\.pdf$/i)[0]; must(pdf, 'The ' + month + ' trend report has no file yet'); const at = await stamp(pdf); if (had && had.url === url && had.at === at) return fresh(had, month, 75, 'The CFO trend report');
+  if (had && had.url === url && !unread.trend) unread.trend = { url, month };
+  const r = R.trend(R.pdfPictures(await get(pdf))), far = { hotel: 4, office: 3 }; must(r.month === month, 'The file says ' + r.month + ' and the CFO’s list says ' + month);
+  for (const k of Object.keys(far)) if (had && r[k]) { const t = k === 'hotel' ? 'month' : 'quarter'; if (r[k][t] < had[k][t] || Math.abs(r[k].now - had[k].now) > far[k]) { r.missed.push([k, 'moved too far or went back']); delete r[k]; } }
+  for (const [k, why] of r.missed) { must(had && had[k], k + ': ' + why); r[k] = had[k]; console.log('::warning::trend: the ' + k + ' table did not read, so its saved figures stay. ' + why); alarm = true; }   // a table that will not read keeps its last figures and its own older month. The page says so, and this one run is marked failed
+  if (had) r.taxYears = Object.assign({}, had.taxYears, r.taxYears); r.missed = r.missed.map(q => q[0]).filter(k => k !== 'taxYears');
+  delete unread.trend; return Object.assign(r, { url, at });
+}
+async function forecast() {
+  const page = 'https://ora-cfo.dc.gov/page/quarterly-revenue-estimates', url = R.links((await get(page)).toString(), page, /\/publication\/\d+-.*revenue-estimate|\/publication\/.*revenue-estimates?-fy/i)[0], had = old.forecast; must(url, 'The CFO lists no revenue letter'); if (had && had.page === url) return fresh(had, had.said.slice(0, 7), 160, 'The revenue letter');
+  unread.forecast = { url }; const pdf = R.links((await get(url)).toString(), url, /letter[^/]*\.pdf$|certif[^/]*\.pdf$/i)[0]; must(pdf, 'The newest revenue estimate has no letter'); const r = R.forecast(R.pdfText(await get(pdf)), had); must(!had || r.said >= had.said, 'The revenue letter went back to ' + r.said);
+  delete unread.forecast; return Object.assign(r, { url: pdf, page: url });
+}
+async function ratings() { return { list: R.ratings((await get('https://www.dcbonds.com/')).toString()) }; }
+
 (async () => {
-  const d = { checked: today, seen: Object.assign({}, old.seen) }, jobs = { work, taxes, census, gdp, prices, permits }; let stuck = false;
+  const d = { checked: today, seen: Object.assign({}, old.seen) }, jobs = { work, taxes, census, gdp, prices, permits, wards, trend, forecast, ratings }, patience = { wards: 4, trend: 4, forecast: 4 }; let stuck = false;
   for (const k of Object.keys(jobs)) {
     try { d[k] = await jobs[k](); d.seen[k] = today; console.log(k + ' ' + JSON.stringify(d[k]).slice(-420)); }
-    catch (e) { if (old[k]) d[k] = old[k]; console.log('::warning::' + k + ' did not update, so the saved figures stay. ' + e.message); if (!d.seen[k] || Date.parse(today) - Date.parse(d.seen[k]) > 14 * 864e5) stuck = true; }
+    catch (e) { const late = d.seen[k] ? Math.floor((Date.parse(today) - Date.parse(d.seen[k])) / 864e5) : 99, after = unread[k] && patience[k] || 15; if (old[k]) d[k] = old[k]; console.log('::warning::' + k + ' did not update, so the saved figures stay. ' + e.message); if (late === 99 || (late >= after && (late - after) % 7 === 0)) stuck = true; }
   }
+  if (Object.keys(unread).length) d.unread = unread;
   fs.writeFileSync(out, HEAD + JSON.stringify(d) + ';\n');
-  if (stuck) process.exitCode = 1;   // one bad day is quiet, since tomorrow's run tries again. Two weeks of them is not.
+  if (stuck || alarm) process.exitCode = 1;   // one bad day is quiet, since the next run tries again. Two weeks of them is not, nor is a new report left unread for four days. After that it says so once a week.
 })();

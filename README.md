@@ -16,8 +16,8 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 | How a figure is counted | `js/data.js` |
 | Overdose and homelessness counts, copied in by hand | `js/config.js` (`overdose`, `homeless`), then update `checked` |
 | Who is funded for safety work, copied in by hand | `js/config.js` (`funding`), then update `checked` |
-| DC economy page: jobs, unemployment, taxes so far, GDP, prices, pay, permits | Nothing. `scripts/economy-data.js` reads them each morning into `data/economy.js` |
-| Everything else on the DC economy page, copied in by hand | `js/dc-economy.js` (the block at the top says what comes out when), then update `checked` |
+| DC economy page, nearly all of it | Nothing. `scripts/economy-data.js` runs once a day and fills `data/economy.js`. It opens the ward file, the CFO trend report, the CFO revenue letter and the bond ratings when a new one is posted (`scripts/economy-reports.js`). If it cannot read one, the last figures stay, the page says a newer report is out, and the run is marked failed |
+| DC economy page: required savings and the yearly budget comparison, copied in by hand | `js/dc-economy.js`, once a year, when the annual report comes out about the end of January |
 | Commissioners, by term | `js/config.js` (`terms`) |
 | Food inspections: how a business is matched, how many reports are read | `scripts/food-inspections.js` |
 | Street vending counts on the Food inspections page | Nothing. `scripts/vending.js` counts them on Mondays and Thursdays into `data/vending.json` |
