@@ -149,3 +149,5 @@ body{top:0!important}body>.skiptranslate,.goog-te-spinner-pos,#goog-gt-tt{displa
 .bnote{margin-top:16px;color:var(--soft);font-size:16px;max-width:75ch}
 @media(max-width:940px){.biz .ppanel{max-height:none;min-height:0;overflow:visible}}@media(max-width:700px){.pfilters input[type=search]{width:100%}}
 .biz .pfilters{scroll-margin-top:100px}
+.pcanvas .bmark span{position:absolute;transform:translate(-50%,-46%);white-space:nowrap;font-weight:800;line-height:1;letter-spacing:.01em;color:#161d38;opacity:.3}.pcanvas .bmark.dim span{opacity:.14}
+@media(max-width:700px){.pcanvas.whole .pwhole{display:none}}

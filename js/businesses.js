@@ -21,13 +21,22 @@ var CHBiz = (function () {
   }
   function start() {
     var el = box.querySelector('.pcanvas'); map = L.map(el, { scrollWheelZoom: false, zoomSnap: .25, zoomDelta: .75, minZoom: 13.5, maxZoom: 19, zoomControl: false }); L.control.zoom({ zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' }).addTo(map);
-    [['mask', 340], ['edge', 350]].forEach(function (n) { var p = map.createPane(n[0]); p.style.zIndex = n[1]; p.style.pointerEvents = 'none'; });
+    [['mask', 340], ['edge', 350], ['marks', 360]].forEach(function (n) { var p = map.createPane(n[0]); p.style.zIndex = n[1]; p.style.pointerEvents = 'none'; });
     L.tileLayer('https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/DC_Basemap_LightGray_WebMercator/MapServer/tile/{z}/{y}/{x}', { attribution: 'Street map: DC GIS', maxZoom: 20, maxNativeZoom: 19 }).addTo(map); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     var world = [[[38.85, -77.15], [38.85, -76.9], [39, -76.9], [39, -77.15]]]; L.polygon(world.concat.apply(world, D.edge.map(function (s) { return ll(s.rings); })), { pane: 'mask', stroke: false, fillColor: '#f4f2ec', fillOpacity: .6, interactive: false }).addTo(map);
     D.edge.forEach(function (s) { edges[s.id] = L.polygon(ll(s.rings), { pane: 'edge', color: '#525a70', weight: 1.2, opacity: .6, fill: true, fillOpacity: 0, interactive: false }).addTo(map); });
-    layer = L.layerGroup().addTo(map); fit();
+    layer = L.layerGroup().addTo(map); D.edge.forEach(function (s) { s.spot = open(s); }); fit();
     var back = L.control({ position: 'topright' }); back.onAdd = function () { var b = L.DomUtil.create('button', 'pwhole'); b.type = 'button'; b.textContent = 'Whole neighborhood'; L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', function () { smd = ''; sel = -1; box.querySelector('[data-b=smd]').value = ''; map.closePopup(); draw(); fit(); }); return b; }; back.addTo(map);
     map.on('click', function () { map.scrollWheelZoom.enable(); }); map.on('mouseout', function () { map.scrollWheelZoom.disable(); }); map.on('zoomend', paint);
+  }
+  // the roomiest place in a district for its number: wide enough for the text, and away from the dots where it can be
+  function open(s) {
+    var KX = 86600, KY = 110990, r = s.rings[0].map(function (p) { return [p[0] * KX, p[1] * KY]; }), xs = r.map(function (p) { return p[0]; }), ys = r.map(function (p) { return p[1]; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys), best = { v: -1 };
+    var own = D.places.filter(function (p) { return p.s === s.id; }).map(function (p) { return [p.x * KX, p.y * KY]; }), W = 2.3, H = .8;
+    var within = function (x, y) { var on = false; for (var i = 0, k = r.length - 1; i < r.length; k = i++) if ((r[i][1] > y) !== (r[k][1] > y) && x < (r[k][0] - r[i][0]) * (y - r[i][1]) / (r[k][1] - r[i][1]) + r[i][0]) on = !on; return on; };
+    var room = function (x, y, h) { for (var i = -4; i <= 4; i++) for (var j = -1; j <= 1; j++) if (!within(x + i / 8 * W * h, y + j / 2 * H * h)) return false; return true; };
+    for (var x = x0; x <= x1; x += 12) for (var y = y0; y <= y1; y += 12) { if (!within(x, y)) continue; var h = 20; while (h < 130 && room(x, y, h + 6)) h += 6; var hit = own.filter(function (p) { return Math.abs(p[0] - x) < W * h / 2 + 15 && Math.abs(p[1] - y) < H * h / 2 + 15; }).length, v = h / (1 + hit * .35); if (v > best.v) best = { v: v, h: h, at: [y / KY, x / KX] }; }
+    return best;
   }
   function fit() { map.fitBounds(smd ? edges[smd].getBounds() : L.latLngBounds([].concat.apply([], D.edge.map(function (s) { return ll(s.rings)[0]; }))), { padding: smd ? [30, 30] : [6, 6], animate: false }); }
   // Many storefronts share a building, so dots that would overlap push each other apart until each one shows
@@ -37,8 +46,11 @@ var CHBiz = (function () {
     return q.map(function (o) { return map.unproject(L.point(o.x, o.y)); });
   }
   function paint() {
-    layer.clearLayers(); dots = []; var z = map.getZoom(), size = z >= 17.5 ? 30 : z >= 16.2 ? 23 : z >= 15 ? 11 : 9, l = D.places.filter(function (p) { return fits(p); }), at = spread(l, size + (size > 20 ? 1 : .5));
+    layer.clearLayers(); dots = []; var z = map.getZoom(), size = z >= 17.5 ? 30 : z >= 16.2 ? 23 : z >= 15.4 ? 11 : 7, l = D.places.filter(function (p) { return fits(p); }), at = spread(l, size + (size > 20 ? 1 : .5));
     l.forEach(function (p, i) { var k = D.places.indexOf(p), m = L.marker(at[i], { title: p.n, alt: p.n + ', ' + D.cats[p.c], zIndexOffset: k === sel ? 1000 : 0, icon: L.divIcon({ className: 'bdot' + (size > 20 ? ' big' : '') + (k === sel ? ' on' : ''), html: '<i style="background:' + COLOR[p.c] + '">' + (size > 20 ? icon(p.c) : '') + '</i>', iconSize: [size, size] }) }).addTo(layer); m.on('click', function (e) { L.DomEvent.stopPropagation(e); choose(k); }); dots[k] = m; });
+    box.querySelector('.pcanvas').classList.toggle('whole', !smd && z < 15.5);
+    var per = 156543.03 * Math.cos(38.93 * Math.PI / 180) / Math.pow(2, z);
+    D.edge.forEach(function (s) { L.marker(s.spot.at, { pane: 'marks', interactive: false, keyboard: false, icon: L.divIcon({ className: 'bmark' + (smd && smd !== s.id ? ' dim' : ''), html: '<span translate="no" aria-hidden="true" style="font-size:' + Math.max(13, Math.min(84, s.spot.h * .92 / per)).toFixed(0) + 'px">' + s.id + '</span>', iconSize: [0, 0] }) }).addTo(layer); });
     D.edge.forEach(function (s) { edges[s.id].setStyle(s.id === smd ? { weight: 3, opacity: 1, color: '#161d38', fillOpacity: .06 } : { weight: 1.2, opacity: .6, color: '#525a70', fillOpacity: 0 }); });
   }
   function choose(k, move) {
