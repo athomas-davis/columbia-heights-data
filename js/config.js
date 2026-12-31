@@ -95,18 +95,24 @@
       rank: 'fourth-highest of DC Health’s neighborhoods',
       fatalSpan: 'October 2025 to September 2026', fatal: [['Columbia Heights', 7, '1 to 5'], ['All of DC', 224, 232]]
     },
-    // The Public Safety dashboard shows the same grants, with sources (js/config.js there), so change both together.
-    // [work, group, where, when, amount]; amount is 0 where DC has not published one.
-    funding: { checked: '2026-12-30', page: 'https://publicsafety.columbiaheightsdata.com/#funded', rows: [
-      ['Safe Passage, adults along school routes', 'Collaborative Solutions for Communities', 'Columbia Heights and three other areas', 'October 2026 to September 2027', 0],
-      ['Delinquency prevention', 'Multicultural Career Intern Program', 'Columbia Heights Education Campus', 'October 2026 to September 2027', 275000],
-      ['Security cameras', 'CHV Tenants Association', 'Columbia Heights Village', 'October 2025 to September 2026', 44000],
-      ['Restorative justice for young people', 'Collaborative Solutions for Communities', 'Not limited to the neighborhood', 'October 2026 to September 2027', 650000],
-      ['Legal help for crime victims', 'CARECEN', 'Not limited to the neighborhood', 'October 2026 to September 2027', 466890],
-      ['Services for adults coming home from prison', 'Collaborative Solutions for Communities', 'Not limited to the neighborhood', 'October 2026 to September 2027', 350000],
-      ['Delinquency prevention', 'Latin American Youth Center', 'Not limited to the neighborhood', 'October 2026 to September 2027', 250000],
-      ['Help for Latina survivors', 'La Clínica del Pueblo', 'Not limited to the neighborhood', 'October 2026 to September 2027', 80000]
-    ] },
+    // City grants for safety work. DC posts these in lists and announcements, not as data. Its budget year starts in October, so check
+    // again then. [work, group, where, when, amount, source]; amount is 0 where DC has not published an award. Never put an offer there.
+    funding: { checked: '2026-12-30', year: 'October 2026 to September 2027',
+      sources: {
+        ovsjg: ['Office of Victim Services and Justice Grants', 'https://ovsjg.dc.gov/publication/new-fy27-ovsjg-funding-recipients'],
+        mayor: ['Mayor’s announcement', 'https://mayor.dc.gov/release/mayor-bowser-awards-88m-safe-passage-program-keep-students-safe'],
+        council: ['Deputy Mayor’s answers to the Council', 'https://dccouncil.gov/wp-content/uploads/2026/02/DMPSJ-FY25-26-Oversight-Pre-Hearing-Responses.pdf']
+      },
+      rows: [
+        ['Safe Passage, adults along school routes', 'Collaborative Solutions for Communities', 'Columbia Heights and three other areas', '', 0, 'mayor'],
+        ['Delinquency prevention for 150 students', 'Multicultural Career Intern Program', 'Columbia Heights Education Campus', '', 275000, 'ovsjg'],
+        ['Security cameras', 'CHV Tenants Association', 'Columbia Heights Village', 'October 2025 to September 2026', 44000, 'council'],
+        ['Restorative justice for 50 young people', 'Collaborative Solutions for Communities', 'Not limited to the neighborhood', '', 650000, 'ovsjg'],
+        ['Legal help for 60 immigrant crime victims', 'CARECEN', 'Not limited to the neighborhood', '', 466890, 'ovsjg'],
+        ['Services for 50 adults coming home from prison', 'Collaborative Solutions for Communities', 'Not limited to the neighborhood', '', 350000, 'ovsjg'],
+        ['Case management for 50 young people', 'Latin American Youth Center', 'Not limited to the neighborhood', '', 250000, 'ovsjg'],
+        ['Help for Latina survivors', 'La Clínica del Pueblo', 'Not limited to the neighborhood', '', 80000, 'ovsjg']
+      ] },
     homeless: {
       checked: '2026-12-28', night: 'February 4, 2026', total: 5363, prior: 5138,
       rows: [['In emergency shelter', 3481], ['In transitional housing', 1164], ['Outside, estimated', 718]],
