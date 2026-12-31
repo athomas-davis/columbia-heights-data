@@ -1,7 +1,7 @@
 /* Food inspections: look up a restaurant or shop and see what DC Health found.
    Reads data/food.json, which scripts/food-inspections.js makes from DC Health's inspection site. */
 (function (root) {
-  var X = root.CHTopics, esc = X.esc, num = X.num, D = null, failed = false, box = null, want = { q: '', type: '', smd: '' };
+  var X = root.CHTopics, esc = X.esc, num = X.num, D = null, failed = false, box = null, want = { q: '', type: '', smd: '' }, STEP = 25, shown = STEP;
   var SITE = 'https://dc.healthinspections.us/', RULES = 'https://dchealth.dc.gov/service/understanding-food-establishment-inspections';
   var report = function (id) { return D.link.replace('{id}', id); };
   var ICON = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="var(--k,#fff)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6v36M9 6v10c0 4 2.500 6 6 6s6-2 6-6V6M34 27v15M34 27c-5 0-6-4-6-9 0-7 3-12 6-12z"/></svg>';
@@ -39,7 +39,8 @@
   }
   function results() {
     var h = hits();
-    return '<p class="fine" role="status">' + (h.length === D.places.length ? num(h.length) + ' places, most recently inspected first' : h.length ? num(h.length) + ' of ' + num(D.places.length) + ' places' : 'No match. Try part of the name, or a street such as “Park Road.” DC may list a business under its company name.') + '</p>' + h.map(place).join('');
+    return '<p class="fine" role="status">' + (h.length === D.places.length ? num(h.length) + ' places, most recently inspected first' : h.length ? num(h.length) + ' of ' + num(D.places.length) + ' places' : 'No match. Try part of the name, or a street such as “Park Road.” DC may list a business under its company name.') + '</p>' + h.slice(0, shown).map(place).join('') +
+      (h.length > shown ? '<p class="morelist"><button type="button" class="btn" data-food-more>Show ' + num(Math.min(STEP, h.length - shown)) + ' more</button> <span class="fine">' + num(shown) + ' of ' + num(h.length) + ' shown</span></p>' : '');
   }
   function pick(id, label, key, values) { return '<label for="' + id + '">' + label + '<select id="' + id + '" data-food="' + key + '"><option value="">All</option>' + values.map(function (v) { return '<option' + (want[key] === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select></label>'; }
   function uniq(key) { return D.places.map(function (p) { return p[key]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(); }
@@ -50,11 +51,24 @@
     return (D.sample ? '<div class="err"><b>Preview.</b> This shows ' + D.places.length + ' places copied by hand to check the design. The full list fills in when the collector first runs.</div>' : '') +
       '<div class="two"><div><p class="big"><strong>' + num(D.places.length) + '</strong> places to eat and shop for food, with <strong>' + num(n) + '</strong> inspections posted since ' + day(D.from) + '. The newest is from ' + day(newest) + '.</p>' +
       '<form class="eats" data-form="food" role="search"><label for="foodq">Name, street or kind of place</label><input id="foodq" type="search" data-food="q" value="' + esc(want.q) + '" placeholder="Park Road" autocomplete="off"><div>' + pick('foodt', 'Kind', 'type', uniq('type')) + pick('foods', 'District', 'smd', uniq('smd')) + '</div></form><div id="foodlist">' + results() + '</div></div>' +
-      '<aside class="help"><h2>What the words mean</h2><dl><div><dt>Priority</dt><dd>Bears directly on whether food can make someone sick. DC gives up to 5 days to fix it.</dd></div><div><dt>Priority foundation</dt><dd>Supports a priority rule, such as having a thermometer or test strips. Also 5 days.</dd></div><div><dt>Core</dt><dd>Everything else, such as labels, upkeep and storage. Up to 14 days.</dd></div><div><dt>Follow-up</dt><dd>A return visit that checks only what was marked before.</dd></div></dl><p class="fine">DC does not give a score or letter grade, so none is shown here. <a href="' + RULES + '">DC Health’s guide to inspections</a></p></aside></div>' +
+      '<aside class="help"><h2>What the words mean</h2><dl><div><dt>Priority</dt><dd>Bears directly on whether food can make someone sick. DC gives up to 5 days to fix it.</dd></div><div><dt>Priority foundation</dt><dd>Supports a priority rule, such as having a thermometer or test strips. Also 5 days.</dd></div><div><dt>Core</dt><dd>Everything else, such as labels, upkeep and storage. Up to 14 days.</dd></div><div><dt>Follow-up</dt><dd>A return visit that checks only what was marked before.</dd></div></dl><p class="fine">DC does not give a score or letter grade, so none is shown here. <a href="' + RULES + '">DC Health’s guide to inspections</a></p><p class="fine"><button type="button" class="aslink" data-food-to>Buying from a cart or truck? What DC requires</button></p></aside></div>' + carts() +
       '<section class="note"><h2>About these inspections</h2><p>An inspection is what one inspector saw on one day. DC Health visits higher-risk kitchens more often, so a longer list of visits is not a bad sign by itself.</p>' +
-      '<p>DC Health’s site can only be searched by ward, so this page takes its Ward 1 list and keeps the businesses whose street address DC’s own address list puts in ANC 1A. ' + (D.unmatched ? num(D.unmatched) + ' Ward 1 ' + (D.unmatched === 1 ? 'address was' : 'addresses were') + ' not on that list, so a business here could be missing. ' : '') + 'A business DC Health filed under the wrong ward would be missing too. Food trucks and carts are left out, because they are registered to an address where they do not sell.</p>' +
+      '<p>DC Health’s site can only be searched by ward, so this page takes its Ward 1 list and keeps the businesses whose street address DC’s own address list puts in ANC 1A. ' + (D.unmatched ? num(D.unmatched) + ' Ward 1 ' + (D.unmatched === 1 ? 'address was' : 'addresses were') + ' not on that list, so a business here could be missing. ' : '') + 'A business DC Health filed under the wrong ward would be missing too. Food trucks and carts are not in this list. DC Health files them by a business address, which is not where they sell.</p>' +
       '<p>“Kind” is DC Health’s own label. When a business changes owners it gets a new record, so older inspections may sit under an earlier name. DC Health says that reports may be incomplete, and that a report allowing a place to reopen can be posted late. Check its report before relying on anything here.</p>' +
       '<p>Source: <a href="' + SITE + '">DC Health, Food and Hygiene Facility Inspections</a>. Last checked ' + day(D.made.slice(0, 10)) + '.</p></section>';
+  }
+  function carts() {
+    var row = function (name, who, text) { return '<li><b>' + name + '</b><span><strong>' + who + '.</strong> ' + text + '</span></li>'; };
+    return '<section class="carts" id="carts" tabindex="-1"><h2>Food carts and street vendors</h2><p>A cart or truck that sells food needs approval from two agencies: DC Health for the food, and the Department of Licensing and Consumer Protection (DLCP) for the business.</p><ul class="go">' +
+      row('Health inspection certificate', 'DC Health', 'The cart or truck has to pass an inspection first. DC Health’s application says a certificate lasts six months.') +
+      row('Food protection manager certificate', 'DC Health', 'The owner has passed a food safety course and exam.') +
+      row('Class A vending license', 'DLCP', 'The license for selling food on the street. DLCP’s steps include applying to DC Health for the health certificate.') +
+      row('Vending site permit', 'DLCP', 'Says where the vendor may set up.') +
+      row('Propane permit', 'Fire and EMS', 'Needed only when cooking with propane or an open flame.') +
+      row('Home kitchen permit', 'DC Health', 'A DC resident may cook at home and sell in an approved street vending zone after a food safety exam and a home inspection. DC Health lists Columbia Heights as one of the approved zones.') + '</ul>' +
+      '<p>DLCP’s handbook says vendors must show their license, site permit and health papers when asked. Carts that sell only whole, uncut fruit and vegetables do not need the water tanks and sinks that other food carts do.</p>' +
+      '<p>DC’s public license list does not say which vendors sell food or where they set up, so there is no list of them here. DC Health posts inspections of some trucks and carts. To look for one, choose “Mobile Vending” as the type on <a href="' + SITE + '?a=Inspections">DC Health’s search page</a>.</p>' +
+      '<p class="fine">Sources: <a href="https://dlcp.dc.gov/page/vending-steps-licensing-0">DLCP, vending steps to licensing</a>; <a href="https://dlcp.dc.gov/sites/default/files/dc/sites/DLCP/publication/attachments/Updated%202022%20Vending%20Handbook.pdf">DLCP, 2022 vending handbook</a>; <a href="https://dchealth.dc.gov/sites/default/files/dc/sites/doh/publication/attachments/DC%20Health%20Mobile%20Food%20Vending%20Application_final%20fillable.pdf">DC Health, mobile food vending application (2018)</a>; <a href="https://dchealth.dc.gov/page/microenterprise-home-kitchen-program">DC Health, home kitchen program</a>; <a href="https://code.dccouncil.gov/us/dc/council/code/sections/37-131.06b">DC Code 37-131.06b</a>. Checked December 30, 2026.</p></section>';
   }
   function paint() {
     box.innerHTML = '<article style="--t:#922f67"><header class="thead"><div class="wrap"><span class="ic">' + ICON + '</span><div><h1>Food inspections</h1><p>What DC Health found at restaurants, groceries, and other places that sell food in Columbia Heights</p></div></div></header><div class="wrap">' + body() +
@@ -66,7 +80,14 @@
     try { var r = await fetch('data/food.json', { cache: 'no-cache' }); if (!r.ok) throw 0; D = await r.json(); D.places.sort(function (a, b) { return a.visits[0].date < b.visits[0].date ? 1 : a.visits[0].date > b.visits[0].date ? -1 : a.name < b.name ? -1 : 1; }); failed = false; } catch (e) { failed = true; }
     if (location.hash === '#/food') paint();
   }
-  function change(e) { var k = e.target.getAttribute && e.target.getAttribute('data-food'); if (!k || !D) return; want[k] = e.target.value; document.getElementById('foodlist').innerHTML = results(); }
+  function change(e) { var k = e.target.getAttribute && e.target.getAttribute('data-food'); if (!k || !D) return; want[k] = e.target.value; shown = STEP; document.getElementById('foodlist').innerHTML = results(); }
+  function click(e) {
+    var t = e.target.closest ? e.target.closest('[data-food-more],[data-food-to]') : null; if (!t || !D) return;
+    if (t.hasAttribute('data-food-to')) { var to = document.getElementById('carts'); to.scrollIntoView(); to.focus({ preventScroll: true }); return; }
+    var from = shown, box = document.getElementById('foodlist'), open = [].map.call(box.querySelectorAll('.eat'), function (d) { return d.open; }); shown += STEP; box.innerHTML = results();
+    var all = box.querySelectorAll('.eat'); open.forEach(function (o, i) { all[i].open = o; }); if (all[from]) all[from].querySelector('summary').focus();
+  }
+  document.addEventListener('click', click);
   document.addEventListener('input', change);
   root.CHFood = { show: show, link: '<section class="block"><h2>Food inspections</h2><p>Look up a restaurant, grocery or bakery and see what DC Health found on its last visits.</p><a class="btn" href="#/food">Look up a business</a></section>' };
 })(window);
