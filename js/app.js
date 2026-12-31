@@ -221,6 +221,7 @@
       h += '<div class="two"><div><p class="big"><strong>' + num(t.n) + '</strong> ' + c.unit[t.n === 1 ? 0 : 1] + (t.whole ? ' in ' + year : ' so far in ' + year) + '. ' + X.line(t, year) + '.</p>' + (t.city ? '<p class="wide">' + X.wide(k, t, year, (get('community') || {}).people) + '</p>' : '') + (c.see ? '<p class="wide">' + c.see + '</p>' : '') + '<div class="chart"><div class="legend"><span><i></i>' + year + '</span><span><i class="ln"></i>' + (year - 1) + '</span></div>' + months(t, { color: c.color }) + '</div></div>' +
         '<dl class="facts">' + c.facts(t, year).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + (f[2] ? '<small>' + f[2] + '</small>' : '') + '</dd></div>'; }).join('') + '</dl></div>';
       if (c.ontime && t.ontime && t.ontime.types.length) h += '<section class="block"><h2>Finished on time, by request type</h2><p>The ten types with the most due dates so far. A request is on time if DC closed it by the date it set.</p><div class="scroll"><table><thead><tr><th>Request type</th><th class="barc"></th><th class="num">On time</th><th class="num">A year earlier</th><th class="num">Requests due</th></tr></thead><tbody>' + t.ontime.types.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td class="barc"><span class="track"><span class="b" style="width:' + (r.met / r.due * 100).toFixed(1) + '%"></span></span></td><td class="num"><b>' + X.pct(r.met, r.due) + '</b></td><td class="num">' + (r.dueP >= 20 ? X.pct(r.metP, r.dueP) : 'Too few') + '</td><td class="num">' + num(r.due) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+      if (k === 'greener') h += '<div id="parkmap"></div>';
       if ((t[c.parts || 'parts'] || []).length) h += '<section class="block"><h2>' + c.partsTitle + '</h2>' + table(t[c.parts || 'parts'], c.head, k) + '</section>';
       if (c.extra && (t[c.extra.key] || []).length) h += '<section class="block"><h2>' + c.extra.title + '</h2>' + (c.extra.note ? '<p>' + c.extra.note + '</p>' : '') + table(t[c.extra.key], c.extra.head, k, c.extra.single) + '</section>';
       var mp = c.map || { title: 'By district', values: function (t) { return t.smd; }, label: c.unit[1].charAt(0).toUpperCase() + c.unit[1].slice(1) }, v = mp.values(t);
@@ -232,7 +233,7 @@
     if (k === 'economy' || k === 'health') h += CHFood.link;
     h += '<section class="note"><h2>About these numbers</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t || c.csv ? '<button class="btn" data-act="csv" data-k="' + k + '">Download these figures</button>' : '') + '</div></section>';
     h += '<div class="more" role="navigation" aria-label="Other topics">' + PAGES.filter(function (o) { return o !== k; }).map(function (o) { return '<a href="#/' + o + '">' + icon(o) + T[o].name + '</a>'; }).join('') + '</div></div></article>';
-    main.innerHTML = h;
+    main.innerHTML = h; if (k === 'greener') CHParks.show($('#parkmap'), function (id) { return seats()[id]; });
   }
   function funding() {
     var f = cfg.funding;

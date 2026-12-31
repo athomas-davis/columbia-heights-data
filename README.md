@@ -26,6 +26,9 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 | Feedback form on or off | `js/config.js` (`showFeedback`) |
 | Logo | `img/`. `scripts/logo.js` redraws it |
 
+### Parks map
+`scripts/parks.js` runs each day and saves `data/parks.json`: park outlines and the 311 requests since 2023 for each. Park names are in its `NAMES` and `EXTRA` lists, and match the Clean and Green dashboard. Four outlines DC does not list as parks are in `scripts/park-outlines.json`. The map is `js/parks.js`.
+
 `node scripts/bundle.js out.html` packs the site into a single file.
 
 ## Counting rules

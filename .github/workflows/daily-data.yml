@@ -15,10 +15,12 @@ jobs:
         continue-on-error: true   # the neighborhood figures still save if this one has a bad day
         run: node scripts/economy-data.js
       - run: node scripts/daily-data.js
+      - run: node scripts/parks.js
+        continue-on-error: true   # keeps the last good parks file
       - run: |
           git config user.name "daily figures"
           git config user.email "actions@users.noreply.github.com"
-          git add data/saved.json data/economy.js
+          git add data/saved.json data/economy.js data/parks.json
           git diff --cached --quiet || git commit -m "Daily figures"
           git pull --rebase -q
           git push
