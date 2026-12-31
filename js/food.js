@@ -69,7 +69,7 @@
       fact('Of those, registered to a Columbia Heights address', L.here, 'Where the business is registered, not where it sells') +
       fact('Applications for a sidewalk spot in Columbia Heights', S.n, (top[1] === S.n ? 'All are on ' : num(top[1]) + ' are on ') + esc(nice(top[0])) + '. Sent between ' + my(S.first) + ' and ' + my(S.last)) + '</dl>' +
       '<p>These count every kind of street vendor, not only those who sell food. An application is not a permit. The city’s map still shows ' + num(wait) + ' of the ' + num(S.n) + ' as waiting' + (S.inspected ? ', and its latest inspection date here is ' + day(S.inspected) : '') + ', so it may be behind on what has been decided.</p>' +
-      '<p class="fine">Counted from Open Data DC, <a href="https://opendata.dc.gov/datasets/DCGIS::street-vendors">Street Vendors</a> and DLCP’s business licenses, on ' + new Date(V.made).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) + '.</p>';
+      '<p class="fine">Counted from Open Data DC’s <a href="https://opendata.dc.gov/datasets/DCGIS::street-vendors">Street Vendors</a> map and DLCP’s business licenses on ' + new Date(V.made).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) + '.</p>';
   }
   var nice = function (s) { return s.toLowerCase().replace(/(^|\s)([a-z])/g, function (m, b, c) { return b + c.toUpperCase(); }).replace(/\bNw\b/, 'NW'); };
   function carts() {
