@@ -57,7 +57,7 @@
       '<section class="note"><h2>About these inspections</h2><p>An inspection is what one inspector saw on one day. DC Health visits higher-risk kitchens more often, so a longer list of visits is not a bad sign by itself.</p>' +
       '<p>DC Health’s site can only be searched by ward, so this page takes its lists for Ward 1 and the wards around it and keeps the businesses whose street address DC’s own address list puts in ANC 1A. ' + (D.unmatched ? num(D.unmatched) + ' Ward 1 ' + (D.unmatched === 1 ? 'address was' : 'addresses were') + ' not on that list, so a business here could be missing. ' : '') + 'A place is also missing if DC Health has posted no inspection of it in that time, even if it is open and licensed. Food trucks and carts are not in this list. DC Health files them by a business address, which is not where they sell.</p>' +
       '<p>“Kind” is DC Health’s own label. When a business changes owners it gets a new record, so older inspections may sit under an earlier name. DC Health says that reports may be incomplete, and that a report allowing a place to reopen can be posted late. Check its report before relying on anything here.</p>' +
-      '<p>Source: <a href="' + SITE + '">DC Health, Food and Hygiene Facility Inspections</a>. Last checked ' + day(D.made.slice(0, 10)) + '.</p></section>';
+      '<p>Source: <a href="' + SITE + '">DC Health, Food and Hygiene Facility Inspections</a>. Last checked ' + new Date(D.made).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) + '.</p></section>';
   }
   function carts() {
     var row = function (name, who, text) { return '<li><b>' + name + '</b><span><strong>' + who + '.</strong> ' + text + '</span></li>'; };
