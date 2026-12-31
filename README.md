@@ -15,6 +15,7 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 | Dashboard links, page text | `js/app.js` (`BOARDS`, `home`, `about`) |
 | How a figure is counted | `js/data.js` |
 | Overdose and homelessness counts, copied in by hand | `js/config.js` (`overdose`, `homeless`), then update `checked` |
+| Who is funded for safety work, copied in by hand | `js/config.js` (`funding`), then update `checked` |
 | DC economy page: jobs, unemployment, taxes so far, GDP, prices, pay, permits | Nothing. `scripts/economy-data.js` reads them each morning into `data/economy.js` |
 | Everything else on the DC economy page, copied in by hand | `js/dc-economy.js` (the block at the top says what comes out when), then update `checked` |
 | Commissioners, by term | `js/config.js` (`terms`) |
