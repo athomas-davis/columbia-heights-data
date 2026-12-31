@@ -12,6 +12,8 @@
   var whole = function (v) { return !/follow|complaint|incident|other/i.test(v.kind); };
   var total = function (v, i) { return KINDS.reduce(function (s, k) { return s + v[k[0]][i]; }, 0); };
   var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  // rules cited without a line on the form, named after their section of DC's food code (25-A DCMR)
+  var OTHER = { 4300: 'License to operate: license requirement', 4306: 'License to operate: posting and notice requirements', 4310: 'License to operate: responsibilities of the license holder', 4408: 'Imminent health hazard: ceasing operations and emergency reporting' };
   function found(v) {
     if (!v.p) return 'Its counts have not been read yet. DC Health’s report has them.';
     var n = total(v, 0), fixed = total(v, 1), again = total(v, 2);
@@ -22,7 +24,7 @@
     if (!v.items || !v.items.length) return '';
     var K = { P: 'Priority', Pf: 'Priority foundation', C: 'Core' };
     return '<h3>Rules not met on ' + day(v.date) + '</h3><ul>' + v.items.map(function (i) {
-      return '<li>' + esc((D.titles[i[0]] || 'Another food code rule' + (i[3] ? ', section ' + i[3] : '')).replace(/\bRTE\b/, 'ready-to-eat')) + '<span>' + [K[i[1]], i[2] === 0 ? 'fixed during the visit' : i[2] ? 'due within ' + i[2] + ' days' : ''].filter(Boolean).join(', ') + '</span></li>'; }).join('') + '</ul>';
+      return '<li>' + esc((D.titles[i[0]] || OTHER[String(i[3]).slice(0, 4)] || 'Another food code rule' + (i[3] ? ', section ' + i[3] : '')).replace(/\bRTE\b/, 'ready-to-eat')) + '<span>' + [K[i[1]], i[2] === 0 ? 'fixed during the visit' : i[2] ? 'due within ' + i[2] + ' days' : ''].filter(Boolean).join(', ') + '</span></li>'; }).join('') + '</ul>';
   }
   function place(p) {
     var v = p.visits[0], full = p.visits.filter(whole)[0], open = full && full.p && total(full, 0) > total(full, 1), later = full && p.visits.some(function (o) { return /follow/i.test(o.kind) && o.date >= full.date; });
