@@ -25,6 +25,7 @@
       affordable: 'DCGIS_DATA/Property_and_Land_WebMercator/MapServer/62',
       vacant: 'DCGIS_DATA/Property_and_Land_WebMercator/MapServer/82',
       licenses: 'FEEDS/DCRA/MapServer/13',
+      vendors: 'DCGIS_DATA/Transportation_Commerce_WebMercator/MapServer/36',   // applications for a sidewalk vending spot
       liquor: 'DCGIS_DATA/Business_Licensing_and_Grants_WebMercator/MapServer/5',
       bikeshare: 'DCGIS_DATA/Transportation_Bikes_Trails_WebMercator/MapServer/5',
       bikelanes: 'DCGIS_DATA/Transportation_Bikes_Trails_WebMercator/MapServer/2',

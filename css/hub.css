@@ -116,3 +116,10 @@ body{top:0!important}body>.skiptranslate,.goog-te-spinner-pos,#goog-gt-tt{displa
 @media(max-width:700px){.eat li{display:block}.eat li span{display:block;text-align:left}}
 .carts{border:2px solid var(--t);border-radius:4px;padding:26px 28px;margin-top:44px;scroll-margin-top:100px}.carts:focus{outline:0}.carts h2{font-size:28px;margin-bottom:10px}.carts p{max-width:46em;font-size:18px}.carts p+p,.carts ul+p{margin-top:14px}.carts .go{max-width:none}.carts .go b{font-weight:700}.morelist .btn,.morelist .fine{margin-top:0}.morelist{margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.aslink{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}
 @media(max-width:700px){.carts{padding:20px 18px}}
+/* DC economy */
+.cityline{text-align:center;font-size:19px;margin-top:46px;color:var(--soft)}.cityline a{font-weight:700}
+.chart h2{font-size:21px;margin:30px 0 8px}.chart text.end{font-weight:800;font-size:17px;fill:var(--ink)}.slot{fill:transparent}.slot:hover{fill:#171c2e1f}
+.nums{margin-top:22px}.nums summary{cursor:pointer;font-weight:700}.nums .scroll{margin-top:10px}
+.block .sub{font-size:21px;margin:34px 0 8px}.block>.here{color:var(--ink);font-size:18px;margin-top:20px}.pct{display:block;font-size:15.5px;color:var(--soft)}.block tr.mine td{background:var(--mist);font-weight:700}
+.grades{display:flex;gap:26px}.grades i{display:block;font-size:15.5px;font-weight:400;font-style:normal;color:var(--soft)}#wards{scroll-margin-top:84px}
+.block .two.close{padding:0 0 6px}.block .two.close .chart{margin-top:0}
