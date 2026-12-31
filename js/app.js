@@ -327,7 +327,7 @@
     ['If a number went up, does that mean things got worse?', 'Not always. More 311 requests can mean more problems, or more neighbors speaking up. Comparing with all of DC, shown on each topic page, helps you tell a local change from a citywide one.'],
     ['How do I report a problem on my block?', 'Call 311 or go to <a href="https://311.dc.gov">311.dc.gov</a>. In an emergency, call 911. This site shows requests but cannot take them. You can also <a href="#/district">contact your Commissioner</a> and share the problem with them.'],
     ['Who is my commissioner?', 'Type your address under <a href="#/district">Find your district</a>. Each of the ten districts elects one Advisory Neighborhood Commissioner.'],
-    ['Can I read this in another language?', 'Yes. Choose from the Language menu at the top of any page. Google translates the page by computer, so there may be mistakes.'],
+    ['Can I read this in another language?', 'Yes. Choose from the Language menu at the top of any page, here or on any of our dashboards. Your choice stays with you from one to the next. Google translates the page by computer, so there may be mistakes.'],
     ['Can I download the data?', 'Yes. Every topic with yearly figures has a “Download these figures” button, and the <a href="#/scorecard">scorecard</a> downloads as one table.'],
     ['I need help using this site, or a different format. Who do I contact?', 'Write to <a href="mailto:' + cfg.feedback + '" translate="no">' + cfg.feedback + '</a>. Say what format you need and, if you use one, which assistive technology.']
   ];

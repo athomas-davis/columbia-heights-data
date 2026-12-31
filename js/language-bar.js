@@ -10,11 +10,13 @@
   function saved() { var m = document.cookie.match(/(?:^|; )chlang=([\w-]+)/), c = m && m[1]; return L.some(function (l) { return l[0] === c; }) ? c : null; }
   function save(c) { document.cookie = 'chlang=' + (c || '') + ';path=/;SameSite=Lax;max-age=' + (c ? 31536000 : 0) + (shared ? ';domain=.' + ROOT : ''); }
 
+  // the .translated- rules let longer menu words wrap onto a second line, so the logo keeps its size
   function css() {
     var s = document.createElement('style');
     s.textContent = '.hubbar{position:relative;z-index:1300}.chl{position:relative;margin-left:auto;flex:none}.chl>button{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;margin-right:-10px;border:0;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}.chl>button span{padding-top:3px}.chl>button:hover span{text-decoration:underline;text-decoration-color:#f8c96f;text-underline-offset:3px}.chl button:focus-visible{outline:3px solid #f8c96f;outline-offset:-3px}' +
       '.chl .chm{display:none;position:absolute;right:-10px;top:100%;width:280px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100vh - 60px));overflow:auto;background:#fff;color:#171c2e;border:1px solid #d3dbde;box-shadow:0 14px 34px #0d122640;padding:8px;text-align:left;direction:ltr}.chl.open .chm{display:block}.chm button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:42px;border:0;background:none;padding:8px 10px;font:inherit;font-size:16.5px;color:#171c2e;text-align:left;cursor:pointer}.chm button:hover,.chm button[aria-current]{background:#f0f5f6}.chm button:focus-visible{outline-color:#d2553a}.chm button span{color:#525a70;font-size:15px}.chm p{margin:6px 0 0;padding:10px 10px 6px;border-top:1px solid #d3dbde;font-size:14.5px;line-height:1.35;color:#525a70}' +
       '@media(max-width:700px){.chl>button{min-height:44px}}@media(max-width:420px){.hubbar .wrap{gap:8px}.hubbar .wrap>a,.chl>button{font-size:14px;gap:6px}}@media print{.chl{display:none}}' +
+      '@media(min-width:701px){html[class*=translated-] .top :is(.wrap,.top-in)>a:first-child,html[class*=translated-] .top-in>a:first-child{flex:none}html[class*=translated-] .top nav{flex-wrap:wrap;justify-content:flex-end;min-width:0}html[class*=translated-] .top nav a{padding-top:4px;padding-bottom:4px}html[class*=translated-] .top .btn{flex:none;max-width:170px;white-space:normal}}' +
       'body{top:0!important}body>.skiptranslate,.goog-te-spinner-pos,#goog-gt-tt,#gt{display:none!important}font{font-size:inherit!important;color:inherit;background:none!important;box-shadow:none!important}.translated-rtl main,.translated-rtl footer{direction:rtl}.translated-rtl svg,.translated-rtl .leaflet-container{direction:ltr}';
     document.head.appendChild(s);
   }
@@ -58,17 +60,16 @@
     }, 200);
   }
   function start() {
-    var bar = document.querySelector('.hubbar .wrap') || document.querySelector('.hubbar'); if (!bar || bar.querySelector('.chl')) return !!bar;
+    var bar = document.querySelector('.hubbar .wrap'); if (!bar || bar.closest('x-dc') || bar.querySelector('.chl')) return;
     var box = document.createElement('div'); box.className = 'chl notranslate'; box.setAttribute('translate', 'no');
     box.innerHTML = '<button type="button" aria-expanded="false" aria-controls="chlangmenu"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c6 5.5 6 13.5 0 19M12 2.5c-6 5.5-6 13.5 0 19"/></svg><span></span></button><div class="chm" id="chlangmenu"></div>';
-    bar.appendChild(box); btn = box.firstChild; menu = box.lastChild; name = btn.querySelector('span'); css(); draw(null);
+    bar.appendChild(box); btn = box.firstChild; menu = box.lastChild; name = btn.querySelector('span'); if (!window.chCss) { window.chCss = true; css(); } draw(started ? saved() : null);
     btn.addEventListener('click', function () { open(!box.classList.contains('open')); });
     menu.addEventListener('click', function (e) { var b = e.target.closest('[data-lang]'); if (!b) return; open(false); btn.focus(); set(b.dataset.lang); });
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) open(false); });
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { open(false); btn.focus(); } });
-    if (saved()) set(saved());
-    return true;
+    if (saved() && !started) set(saved());
   }
-  // the bar can arrive a moment late on Clean and Green
-  if (!start()) { var n = 0, t = setInterval(function () { if (start() || ++n > 100) clearInterval(t); }, 100); }
+  // Clean and Green builds its page after loading, so look again for a while in case the bar was replaced
+  start(); var n = 0, t = setInterval(function () { start(); if (++n > 150) clearInterval(t); }, 200);
 })();

@@ -41,3 +41,6 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 - Street vending licenses are counted once per license number, and by DC's ANC label for the registered address. Spot applications are counted if their point on the city's Street Vendors map is in ANC 1A. Only totals are saved, because the license records carry owners' names and home addresses.
 
 Typeface: Overpass (Open Font License, in `fonts/`).
+
+## Language button
+`js/language-bar.js` is the Language button in every dashboard's top bar; each dashboard loads it from this site, so a change here reaches all of them. The hub's own menu is `js/language.js`. Both keep the choice in one cookie, `chlang`, shared across columbiaheightsdata.com. The list of languages is in `js/config.js` and `js/language-bar.js`; change both.
