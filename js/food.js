@@ -6,13 +6,14 @@
   var report = function (id) { return SITE + 'lib/mod/inspection/paper/_paper_food_inspection_report.cfm?inspectionID=' + id; };
   var ICON = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="var(--k,#fff)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6v36M9 6v10c0 4 2.500 6 6 6s6-2 6-6V6M34 27v15M34 27c-5 0-6-4-6-9 0-7 3-12 6-12z"/></svg>';
   var day = function (d) { var p = d.split('-'); return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
+  var short = function (d) { return day(d).replace(/^(\w{3})\w+/, '$1'); };
   var KINDS = [['p', 'priority'], ['pf', 'priority foundation'], ['c', 'core']];
   // A follow-up looks only at what was marked before, and a complaint visit may look at one thing.
   var whole = function (v) { return !/follow|complaint|incident|other/i.test(v.kind); };
   var total = function (v, i) { return KINDS.reduce(function (s, k) { return s + v[k[0]][i]; }, 0); };
   var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
   function found(v) {
-    if (!v.p) return 'Its counts have not been read yet. The report has them.';
+    if (!v.p) return 'Its counts have not been read yet. DC Health’s report has them.';
     var n = total(v, 0), fixed = total(v, 1), again = total(v, 2);
     if (!n) return /follow/i.test(v.kind) ? 'Nothing was marked. A follow-up checks only what was marked before.' : 'No violations were marked.';
     return list(KINDS.filter(function (k) { return v[k[0]][0]; }).map(function (k) { return num(v[k[0]][0]) + ' ' + k[1]; })) + (n === 1 ? ' violation' : ' violations') + '. ' + (fixed === n ? (n === 1 ? 'It was' : 'All were') + ' fixed during the visit.' : fixed ? num(fixed) + (fixed === 1 ? ' was' : ' were') + ' fixed during the visit.' : 'None fixed during the visit.') + (again ? ' ' + num(again) + (again === 1 ? ' was a repeat.' : ' were repeats.') : '');
@@ -20,17 +21,17 @@
   function marked(v) {
     if (!v.items || !v.items.length) return '';
     var K = { P: 'Priority', Pf: 'Priority foundation', C: 'Core' };
-    return '<h3>What was marked on ' + day(v.date) + '</h3><ul>' + v.items.map(function (i) {
-      return '<li>' + esc(D.titles[i[0]] || 'Item ' + i[0] + ' on the form') + '<span>' + [K[i[1]], i[2] === 0 ? 'fixed during the visit' : i[2] ? 'due within ' + i[2] + ' days' : ''].filter(Boolean).join(', ') + '</span></li>'; }).join('') + '</ul>';
+    return '<h3>Rules not met on ' + day(v.date) + '</h3><ul>' + v.items.map(function (i) {
+      return '<li>' + esc((D.titles[i[0]] || 'Item ' + i[0] + ' on the form').replace(/\bRTE\b/, 'ready-to-eat')) + '<span>' + [K[i[1]], i[2] === 0 ? 'fixed during the visit' : i[2] ? 'due within ' + i[2] + ' days' : ''].filter(Boolean).join(', ') + '</span></li>'; }).join('') + '</ul>';
   }
   function place(p) {
     var v = p.visits[0], full = p.visits.filter(whole)[0], open = full && full.p && total(full, 0) > total(full, 1), later = full && p.visits.some(function (o) { return /follow/i.test(o.kind) && o.date >= full.date; });
     var show = v === full || !full ? [v] : [v, full];
-    return '<details class="eat"><summary><b translate="no">' + esc(p.name) + '</b><span class="at"><span translate="no">' + esc(p.address) + '</span> · ' + esc(p.type) + ' · ' + p.smd + '</span><span class="last"><strong>' + esc(v.kind) + ', ' + day(v.date) + '.</strong> ' + found(v) + '</span></summary><div class="in">' +
+    return '<details class="eat"><summary><b translate="no">' + esc(p.name) + '</b><span class="at"><span translate="no">' + esc(p.address) + '</span>, district ' + p.smd + '. ' + esc(p.type) + '</span><span class="last"><strong>' + esc(v.kind) + ', ' + day(v.date) + '.</strong> ' + found(v) + '</span></summary><div class="in">' +
       (full && full !== v ? '<p>The last full inspection was ' + day(full.date) + ' (' + esc(full.kind.toLowerCase()) + '). ' + found(full) + '</p>' : '') +
       (open && !later ? '<p>DC Health has not posted a follow-up since then. Its reports can take a week or more to appear.</p>' : '') + show.map(marked).join('') +
-      '<h3>Every inspection posted</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Kind</th><th class="num">Priority</th><th class="num">Priority foundation</th><th class="num">Core</th><th class="num">Fixed during visit</th><th>Report</th></tr></thead><tbody>' + p.visits.map(function (o) {
-        return '<tr><td>' + day(o.date) + '</td><td>' + esc(o.kind) + '</td>' + (o.p ? KINDS.map(function (k) { return '<td class="num"><b>' + num(o[k[0]][0]) + '</b></td>'; }).join('') + '<td class="num">' + num(total(o, 1)) + '</td>' : '<td colspan="4">Not read yet</td>') + '<td><a href="' + report(o.id) + '" aria-label="DC Health report, ' + esc(p.name) + ', ' + day(o.date) + '">DC Health’s report</a></td></tr>'; }).join('') + '</tbody></table></div></div></details>';
+      '<h3>Every inspection posted</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Kind</th><th>Report</th><th class="num">Priority</th><th class="num">Priority foundation</th><th class="num">Core</th><th class="num">Fixed during visit</th></tr></thead><tbody>' + p.visits.map(function (o) {
+        return '<tr><td class="when">' + short(o.date) + '</td><td>' + esc(o.kind) + '</td><td><a href="' + report(o.id) + '" aria-label="DC Health’s report on ' + esc(p.name) + ', ' + day(o.date) + '">Report</a></td>' + (o.p ? KINDS.map(function (k) { return '<td class="num"><b>' + num(o[k[0]][0]) + '</b></td>'; }).join('') + '<td class="num">' + num(total(o, 1)) + '</td>' : '<td colspan="4">Not read yet</td>') + '</tr>'; }).join('') + '</tbody></table></div></div></details>';
   }
   function hits() {
     var w = want.q.toLowerCase().replace(/[’']/g, '').split(/\s+/).filter(Boolean);
