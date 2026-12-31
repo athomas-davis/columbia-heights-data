@@ -105,6 +105,7 @@ async function trend() {
   if (had && had.url === url && !unread.trend) unread.trend = { url, month };
   const r = R.trend(R.pdfPictures(await get(pdf))), far = { hotel: 4, office: 3 }; must(r.month === month, 'The file says ' + r.month + ' and the CFO’s list says ' + month);
   for (const k of Object.keys(far)) if (had && r[k]) { const t = k === 'hotel' ? 'month' : 'quarter'; if (r[k][t] < had[k][t] || Math.abs(r[k].now - had[k].now) > far[k]) { r.missed.push([k, 'moved too far or went back']); delete r[k]; } }
+  if (had && r.hotel && had.hotel.last && r.hotel.month > had.hotel.month && String(r.hotel.last) === String(had.hotel.last)) { r.missed.push(['hotel', 'the numbers are the same as for ' + had.hotel.month + ', under a new month']); delete r.hotel; }   // the CFO's January and February 2026 files do this
   for (const [k, why] of r.missed) { must(had && had[k], k + ': ' + why); r[k] = had[k]; console.log('::warning::trend: the ' + k + ' table did not read, so its saved figures stay. ' + why); alarm = true; }   // a table that will not read keeps its last figures and its own older month. The page says so, and this one run is marked failed
   if (had) r.taxYears = Object.assign({}, had.taxYears, r.taxYears); r.missed = r.missed.map(q => q[0]).filter(k => k !== 'taxYears');
   delete unread.trend; return Object.assign(r, { url, at });

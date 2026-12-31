@@ -1,12 +1,6 @@
 const fs=require('fs'),cp=require('child_process');const F='data/economy.js',H='window.CHEconomy = ';const load=()=>JSON.parse(fs.readFileSync(F,'utf8').slice(H.length).replace(/;\s*$/,'')),save=d=>fs.writeFileSync(F,H+JSON.stringify(d)+';\n');
 function run(name,env){const t=Date.now();const r=cp.spawnSync('node',(env?['-r','./'+env]:[]).concat(['scripts/economy-data.js']),{encoding:'utf8',maxBuffer:1e8});console.log('\n### '+name+' | exit '+r.status+' | '+Math.round((Date.now()-t)/1000)+'s');console.log((r.stdout+r.stderr).split('\n').filter(l=>/warning|wards|trend|forecast|ratings|Error/.test(l)).map(l=>l.replace('::warning::','WARN ').slice(0,700)).join('\n'));const d=load();console.log('unread '+JSON.stringify(d.unread||null)+' missed '+JSON.stringify(d.trend&&d.trend.missed));return d;}
-const first=run('first run, nothing saved for the four');console.log('FILE '+fs.readFileSync(F,'utf8').trim());
-run('second run, nothing new');
-let d=JSON.parse(JSON.stringify(first));d.trend.url='https://ora-cfo.dc.gov/publication/economic-and-revenue-trend-report-october-2026';d.trend.month='2026-10';d.trend.hotel={month:'2026-09',now:70.3,years:[[2025,69.3],[2024,71.9]]};d.trend.office={quarter:'2026 q2',now:18.7,before:18.3,old:['2021 q2',14.3]};d.wards.url='x';d.wards.month='2026-10';d.wards.wards=[[59214,2161,1,1],[56552,1973,1,1],[48416,1772,1,1],[46416,2163,1,1],[51257,2988,1,1],[76093,2954,1,1],[33862,2973,1,1],[33961,3141,1,1]];d.forecast.page='x';d.forecast.said='2026-06-30';
-const older=JSON.stringify(d);save(d);run('pretend it is a month ago: new reports are waiting');
-fs.writeFileSync('blur.js',"const R=require('./scripts/economy-reports.js');const p=R.pdfPictures;R.pdfPictures=b=>p(b).map((r,k)=>r.map(t=>t.replace(/^(.*Occupancy rate.*)$/m,l=>l.replace(/70\\.6/,k===0?'70.6':k===1?'76.0':'10.6'))));const q=R.pdfText;R.pdfText=b=>q(b).replace('59,039','95,039').replace('11,041,8','11,401,8');");
-save(JSON.parse(older));run('one hotel number misread, a ward number and a forecast number wrong','blur.js');
-fs.writeFileSync('blurward.js',"const R=require('./scripts/economy-reports.js');const q=R.pdfText;R.pdfText=b=>q(b).replace('59,039','95,039');");
-const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);for(const n of [3,4,5,11]){d=JSON.parse(JSON.stringify(first));d.wards.url='x';d.seen.wards=ago(n);save(d);run('ward file still unreadable after '+n+' days','blurward.js');}
-fs.writeFileSync('down.js',"const f=globalThis.fetch;globalThis.fetch=(u,o)=>/dc\\.gov|dcbonds/.test(String(u))&&!/maps2/.test(String(u))?Promise.reject(new Error('site down')):f(u,o);const s=globalThis.setTimeout;globalThis.setTimeout=(g,n,...a)=>s(g,n>1000&&n<30000?1:n,...a);");
-save(first);run('all three DC sites down','down.js');
+const first=load();
+run('nothing new');
+let d=JSON.parse(JSON.stringify(first));d.trend.url='x';d.trend.month='2026-10';d.trend.hotel=Object.assign({},d.trend.hotel,{month:'2026-09'});save(d);run('same hotel numbers under a new month');
+d=JSON.parse(JSON.stringify(first));d.trend.url='x';d.trend.month='2026-10';d.trend.hotel={month:'2026-09',now:70.3,last:[76.8,2543.4],years:[[2025,69.3],[2024,71.9]]};d.trend.office={quarter:'2026 q2',now:18.7,before:18.3,old:['2021 q2',14.3]};save(d);run('a month ago');
