@@ -3,7 +3,7 @@
 (function (root) {
   var X = root.CHTopics, esc = X.esc, num = X.num, D = null, failed = false, box = null, want = { q: '', type: '', smd: '' };
   var SITE = 'https://dc.healthinspections.us/', RULES = 'https://dchealth.dc.gov/service/understanding-food-establishment-inspections';
-  var report = function (id) { return SITE + 'lib/mod/inspection/paper/_paper_food_inspection_report.cfm?inspectionID=' + id; };
+  var report = function (id) { return D.link.replace('{id}', id); };
   var ICON = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="var(--k,#fff)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6v36M9 6v10c0 4 2.500 6 6 6s6-2 6-6V6M34 27v15M34 27c-5 0-6-4-6-9 0-7 3-12 6-12z"/></svg>';
   var day = function (d) { var p = d.split('-'); return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
   var short = function (d) { return day(d).replace(/^(\w{3})\w+/, '$1'); };
