@@ -34,6 +34,6 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 - Adult health figures are CDC PLACES estimates by census tract, weighted by how much of each tract's population lives inside the neighborhood.
 - In January the site stays on the year just ended.
 - Tree cover is added up from census blocks, because DC's by-district tree cover table uses the pre-2023 districts.
-- Food inspections come from DC Health's public site, which has no download. `Actions > Food inspections` runs Mondays and Thursdays, takes the Ward 1 list, keeps addresses that DC's address list puts in ANC 1A, and reads new reports one at a time. People's names, phone numbers and emails are never saved. To fill in three years at once, run it by hand with a higher number of reports.
+- Food inspections come from DC Health's public site, which has no download. `Actions > Food inspections` runs Mondays and Thursdays, takes the lists for Ward 1 and the wards around it, keeps addresses that DC's address list puts in ANC 1A, and reads new reports one at a time. People's names, phone numbers and emails are never saved. To fill in three years at once, run it by hand with a higher number of reports.
 
 Typeface: Overpass (Open Font License, in `fonts/`).

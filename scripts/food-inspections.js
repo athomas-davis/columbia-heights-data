@@ -1,10 +1,10 @@
 /* Makes data/food.json from DC Health's public inspection site.  node scripts/food-inspections.js [most reports to read]
-   1. Ask the site for every Ward 1 inspection of the last three years.
+   1. Ask the site for every inspection of the last three years in Ward 1, and in the wards around it, since DC Health files some businesses under the wrong ward.
    2. Keep the businesses whose street address DC's address list puts in this ANC.
    3. Read the reports not read before, one at a time with a pause between them.
    Names, phone numbers and emails on the reports are never saved. */
 const fs = require('fs'), path = require('path'), cfg = require('../js/config.js'), { getJson } = require('../js/data.js');
-const SITE = 'https://dc.healthinspections.us/', WARD = 'Ward 1', PAUSE = 2000, AGAIN = 14;   // reports newer than AGAIN days are read again, in case DC Health corrects them
+const SITE = 'https://dc.healthinspections.us/', WARD = 'Ward 1', NEAR = ['Ward 2', 'Ward 4', 'Ward 5', 'Ward 6'], PAUSE = 2000, AGAIN = 14;   // reports newer than AGAIN days are read again, in case DC Health corrects them
 const OUT = path.join(__dirname, '../data/food.json');
 const wait = ms => new Promise(r => setTimeout(r, ms)), iso = d => d.toISOString().slice(0, 10);
 
@@ -15,14 +15,14 @@ const plain = h => String(h).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').rep
 const attr = (tag, name) => { const m = tag.match(new RegExp('\\b' + name + '\\s*=\\s*("([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i')); return m ? (m[2] ?? m[3] ?? m[4] ?? '').replace(/&amp;/g, '&') : null; };
 
 // fill in the site's own search form, whatever its fields are called
-function searchForm(html, from, to) {
+function searchForm(html, from, to, want = WARD) {
   const form = (html.match(/<form[\s\S]*?<\/form>/gi) || []).find(f => f.includes(WARD)); if (!form) throw new Error('The search form was not found.');
   const f = new URLSearchParams(); let dates = 0, ward = false;
   for (const m of form.matchAll(/<select[\s\S]*?<\/select>|<input[^>]*>/gi)) {
     const t = m[0], name = attr(t, 'name'), kind = (attr(t, 'type') || 'text').toLowerCase(); if (!name) continue;
     if (/^<select/i.test(t)) {
       const opts = [...t.matchAll(/(<option[^>]*>)([^<]*)/gi)].map(o => ({ v: attr(o[1], 'value') ?? plain(o[2]), t: plain(o[2]), on: /\bselected\b/i.test(o[1]) }));
-      const pick = opts.find(o => o.t === WARD) || opts.find(o => o.on) || opts[0]; if (pick && pick.t === WARD) ward = true; f.append(name, pick ? pick.v : '');
+      const pick = opts.find(o => o.t === want) || opts.find(o => o.on) || opts[0]; if (pick && pick.t === want) ward = true; f.append(name, pick ? pick.v : '');
     } else if (/^\d\d?\/\d\d?\/\d{4}$/.test(attr(t, 'value') || '')) f.append(name, [from, to][dates++] || attr(t, 'value'));
     else if (!/^(reset|button|image|checkbox|radio)$/.test(kind)) f.append(name, attr(t, 'value') || '');
   }
@@ -44,15 +44,15 @@ function readReport(html, titles) {
   if (!h) return null;
   const n = h.slice(1).map(Number), out = { p: n.slice(0, 3), pf: n.slice(3, 6), c: n.slice(6, 9), items: [] };
   const cells = r => [...r.matchAll(/<td[^>]*>((?:(?!<\/?td\b)[\s\S])*)<\/td>/gi)].map(m => plain(m[1]));
-  if (titles) cells(html.slice(0, Math.max(cut, 0))).forEach(t => { const m = t.match(/^(\d{1,2})\.\s*([A-Z].{5,})$/); if (m && +m[1] < 70) titles[m[1]] = m[2]; });
+  if (titles) { const t = cells(html.slice(0, Math.max(cut, 0))); t.forEach((x, i) => { const m = (/^\d{1,2}\.$/.test(x) ? x + (t[i + 1] || '') : x).match(/^(\d{1,2})\.\s*([A-Z].{5,})$/); if (m && +m[1] < 70) titles[m[1]] = m[2]; }); }
   if (cut > 0) for (const row of html.slice(cut).split(/<tr\b/i).slice(1)) {
     const c = cells(row), m = c.length > 2 && c[0].match(/^(\d{1,2})\.\s*-?\s*(.*)$/); if (!m) continue;
-    const mark = c[2].match(/\b(Pf|P|C)\W*$/), days = m[2].match(/within\s+(\d+)\s+calendar\s+days/i);
-    out.items.push([+m[1], mark ? mark[1] : 'C', /corrected\s+on\s*-?\s*site/i.test(m[2]) ? 0 : days ? +days[1] : null]);
+    const mark = c[2].match(/\b(Pf|P|C)\W*$/) || c[2].match(/[.:;]\s+(Pf|P|C)\s+(?=[(A-Z])/), days = m[2].match(/within\s+(\d+)\s+calendar\s+days/i);
+    out.items.push([+m[1], mark ? mark[1] : 'C', /corrected\s+on\s*-?\s*site/i.test(m[2]) ? 0 : days ? +days[1] : null].concat(titles && !titles[m[1]] ? [c[1]] : []));
   }
   // the rows should add up to the counts DC Health printed at the top. If not, leave the categories off the rows.
   const tally = k => out.items.filter(i => i[1] === k).length;
-  if (tally('P') !== out.p[0] || tally('Pf') !== out.pf[0] || tally('C') !== out.c[0]) out.items = out.items.map(i => [i[0], null, i[2]]);
+  if (tally('P') !== out.p[0] || tally('Pf') !== out.pf[0] || tally('C') !== out.c[0]) out.items = out.items.map(i => [i[0], null].concat(i.slice(2)));
   return out;
 }
 
@@ -85,16 +85,22 @@ async function page(url, opt) {
 async function main() {
   const most = +process.argv[2] || 150, now = new Date(), start = new Date(now); start.setFullYear(start.getFullYear() - 3);
   const us = d => iso(d).replace(/(\d+)-(\d+)-(\d+)/, '$2/$3/$1'), old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT)) : { places: [], titles: {} };
-  const s = searchForm(await page(SITE + '?a=Inspections'), us(start), us(now)); await wait(PAUSE);
-  const list = readList(s.method === 'POST' ? await page(s.url, { method: 'POST', body: s.fields }) : await page(s.url + '?' + s.fields));
+  const blank = await page(SITE + '?a=Inspections');
+  const ask = async ward => { const s = searchForm(blank, us(start), us(now), ward); await wait(PAUSE); return readList(s.method === 'POST' ? await page(s.url, { method: 'POST', body: s.fields }) : await page(s.url + '?' + s.fields)); };
+  const list = await ask(WARD);
   if (list.length < 100) throw new Error('Only ' + list.length + ' Ward 1 businesses came back, so nothing was saved.');
+  const home = new Set(list.map(p => address(p.raw, p.quad)));
+  for (const w of NEAR) {
+    const more = await ask(w); if (!more.length) throw new Error(w + ' came back empty, so nothing was saved.');
+    list.push(...more.filter(p => p.quad === 'NW' && /\b200(01|09|10|11)\b/.test(p.raw) && !list.some(q => q.id === p.id)));
+  }
 
   const shops = list.filter(p => p.type !== 'Mobile Vending'), all = [...new Set(shops.map(p => address(p.raw, p.quad)))], where = {};
   for (let i = 0; i < all.length; i += 60) {
     const j = await getJson(cfg.base + cfg.layers.addresses + '/query', { where: 'ADDRESS IN (' + all.slice(i, i + 60).map(a => "'" + a.replace(/'/g, "''") + "'").join(',') + ')', outFields: 'ADDRESS,SMD', returnGeometry: 'false' }, { timeoutMs: 45000, tries: 8 });
     j.features.forEach(f => { where[f.attributes.ADDRESS] = String(f.attributes.SMD || '').replace(/^SMD\s*/, ''); });
   }
-  const lost = all.filter(a => !where[a]); console.log(list.length + ' in ' + WARD + ', ' + lost.length + ' addresses not matched:', lost.join('; '));
+  const lost = all.filter(a => !where[a] && home.has(a)); console.log(list.length + ' in ' + WARD + ' and nearby, ' + lost.length + ' addresses not matched:', lost.join('; '));
 
   const read = {}; if (!old.sample) old.places.forEach(p => p.visits.forEach(v => { if (v.p) read[v.id] = v; }));
   const titles = Object.assign({}, old.titles), fresh = iso(new Date(now - AGAIN * 864e5));
