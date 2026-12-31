@@ -1,0 +1,24 @@
+name: Food inspections
+on:
+  schedule: [{ cron: '45 10 * * 1,4' }]   # Mondays and Thursdays. DC Health posts about once a week
+  workflow_dispatch:
+    inputs:
+      most: { description: 'Most reports to read this time', default: '150' }
+permissions: { contents: write }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/food-inspections.js "$MOST"
+        env: { MOST: "${{ inputs.most || '150' }}" }
+      - run: |
+          git config user.name "food inspections"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/food.json
+          git diff --cached --quiet || git commit -m "Food inspections"
+          git pull --rebase -q
+          git push

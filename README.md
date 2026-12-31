@@ -16,6 +16,8 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 | How a figure is counted | `js/data.js` |
 | Overdose and homelessness counts, copied in by hand | `js/config.js` (`overdose`, `homeless`), then update `checked` |
 | Commissioners, by term | `js/config.js` (`terms`) |
+| Food inspections: how a business is matched, how many reports are read | `scripts/food-inspections.js` |
+| Food inspections: wording | `js/food.js` |
 | Languages in the menu | `js/config.js` (`languages`). Google Translate loads only after a visitor picks one |
 | Feedback form on or off | `js/config.js` (`showFeedback`) |
 | Logo | `img/`. `scripts/logo.js` redraws it |
@@ -31,5 +33,6 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 - Adult health figures are CDC PLACES estimates by census tract, weighted by how much of each tract's population lives inside the neighborhood.
 - In January the site stays on the year just ended.
 - Tree cover is added up from census blocks, because DC's by-district tree cover table uses the pre-2023 districts.
+- Food inspections come from DC Health's public site, which has no download. `Actions > Food inspections` runs Mondays and Thursdays, takes the Ward 1 list, keeps addresses that DC's address list puts in ANC 1A, and reads new reports one at a time. People's names, phone numbers and emails are never saved. To fill in three years at once, run it by hand with a higher number of reports.
 
 Typeface: Overpass (Open Font License, in `fonts/`).

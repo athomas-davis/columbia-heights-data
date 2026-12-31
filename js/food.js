@@ -1,0 +1,71 @@
+/* Food inspections: look up a restaurant or shop and see what DC Health found.
+   Reads data/food.json, which scripts/food-inspections.js makes from DC Health's inspection site. */
+(function (root) {
+  var X = root.CHTopics, esc = X.esc, num = X.num, D = null, failed = false, box = null, want = { q: '', type: '', smd: '' };
+  var SITE = 'https://dc.healthinspections.us/', RULES = 'https://dchealth.dc.gov/service/understanding-food-establishment-inspections';
+  var report = function (id) { return SITE + 'lib/mod/inspection/paper/_paper_food_inspection_report.cfm?inspectionID=' + id; };
+  var ICON = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="var(--k,#fff)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6v36M9 6v10c0 4 2.500 6 6 6s6-2 6-6V6M34 27v15M34 27c-5 0-6-4-6-9 0-7 3-12 6-12z"/></svg>';
+  var day = function (d) { var p = d.split('-'); return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
+  var KINDS = [['p', 'priority'], ['pf', 'priority foundation'], ['c', 'core']];
+  // A follow-up looks only at what was marked before, and a complaint visit may look at one thing.
+  var whole = function (v) { return !/follow|complaint|incident|other/i.test(v.kind); };
+  var total = function (v, i) { return KINDS.reduce(function (s, k) { return s + v[k[0]][i]; }, 0); };
+  var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  function found(v) {
+    if (!v.p) return 'Its counts have not been read yet. The report has them.';
+    var n = total(v, 0), fixed = total(v, 1), again = total(v, 2);
+    if (!n) return /follow/i.test(v.kind) ? 'Nothing was marked. A follow-up checks only what was marked before.' : 'No violations were marked.';
+    return list(KINDS.filter(function (k) { return v[k[0]][0]; }).map(function (k) { return num(v[k[0]][0]) + ' ' + k[1]; })) + (n === 1 ? ' violation' : ' violations') + '. ' + (fixed === n ? (n === 1 ? 'It was' : 'All were') + ' fixed during the visit.' : fixed ? num(fixed) + (fixed === 1 ? ' was' : ' were') + ' fixed during the visit.' : 'None fixed during the visit.') + (again ? ' ' + num(again) + (again === 1 ? ' was a repeat.' : ' were repeats.') : '');
+  }
+  function marked(v) {
+    if (!v.items || !v.items.length) return '';
+    var K = { P: 'Priority', Pf: 'Priority foundation', C: 'Core' };
+    return '<h3>What was marked on ' + day(v.date) + '</h3><ul>' + v.items.map(function (i) {
+      return '<li>' + esc(D.titles[i[0]] || 'Item ' + i[0] + ' on the form') + '<span>' + [K[i[1]], i[2] === 0 ? 'fixed during the visit' : i[2] ? 'due within ' + i[2] + ' days' : ''].filter(Boolean).join(', ') + '</span></li>'; }).join('') + '</ul>';
+  }
+  function place(p) {
+    var v = p.visits[0], full = p.visits.filter(whole)[0], open = full && full.p && total(full, 0) > total(full, 1), later = full && p.visits.some(function (o) { return /follow/i.test(o.kind) && o.date >= full.date; });
+    var show = v === full || !full ? [v] : [v, full];
+    return '<details class="eat"><summary><b translate="no">' + esc(p.name) + '</b><span class="at"><span translate="no">' + esc(p.address) + '</span> · ' + esc(p.type) + ' · ' + p.smd + '</span><span class="last"><strong>' + esc(v.kind) + ', ' + day(v.date) + '.</strong> ' + found(v) + '</span></summary><div class="in">' +
+      (full && full !== v ? '<p>The last full inspection was ' + day(full.date) + ' (' + esc(full.kind.toLowerCase()) + '). ' + found(full) + '</p>' : '') +
+      (open && !later ? '<p>DC Health has not posted a follow-up since then. Its reports can take a week or more to appear.</p>' : '') + show.map(marked).join('') +
+      '<h3>Every inspection posted</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Kind</th><th class="num">Priority</th><th class="num">Priority foundation</th><th class="num">Core</th><th class="num">Fixed during visit</th><th>Report</th></tr></thead><tbody>' + p.visits.map(function (o) {
+        return '<tr><td>' + day(o.date) + '</td><td>' + esc(o.kind) + '</td>' + (o.p ? KINDS.map(function (k) { return '<td class="num"><b>' + num(o[k[0]][0]) + '</b></td>'; }).join('') + '<td class="num">' + num(total(o, 1)) + '</td>' : '<td colspan="4">Not read yet</td>') + '<td><a href="' + report(o.id) + '" aria-label="DC Health report, ' + esc(p.name) + ', ' + day(o.date) + '">DC Health’s report</a></td></tr>'; }).join('') + '</tbody></table></div></div></details>';
+  }
+  function hits() {
+    var w = want.q.toLowerCase().replace(/[’']/g, '').split(/\s+/).filter(Boolean);
+    return D.places.filter(function (p) { var s = [p.name, p.address, p.type, p.smd].join(' ').toLowerCase().replace(/[’']/g, ''); return (!want.type || p.type === want.type) && (!want.smd || p.smd === want.smd) && w.every(function (x) { return s.indexOf(x) >= 0; }); });
+  }
+  function results() {
+    var h = hits();
+    return '<p class="fine" role="status">' + (h.length === D.places.length ? num(h.length) + ' places, most recently inspected first' : h.length ? num(h.length) + ' of ' + num(D.places.length) + ' places' : 'No match. Try part of the name, or a street such as “Park Road.” DC may list a business under its company name.') + '</p>' + h.map(place).join('');
+  }
+  function pick(id, label, key, values) { return '<label for="' + id + '">' + label + '<select id="' + id + '" data-food="' + key + '"><option value="">All</option>' + values.map(function (v) { return '<option' + (want[key] === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select></label>'; }
+  function uniq(key) { return D.places.map(function (p) { return p[key]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(); }
+  function body() {
+    if (failed) return '<div class="err"><b>The inspections did not load.</b> You can search <a href="' + SITE + '">DC Health’s inspection site</a> directly.</div>';
+    if (!D) return '<p class="ctl">Loading inspections.</p>';
+    var n = D.places.reduce(function (s, p) { return s + p.visits.length; }, 0), newest = D.places.reduce(function (m, p) { return p.visits[0].date > m ? p.visits[0].date : m; }, '');
+    return (D.sample ? '<div class="err"><b>Preview.</b> This shows ' + D.places.length + ' places copied by hand to check the design. The full list fills in when the collector first runs.</div>' : '') +
+      '<div class="two"><div><p class="big"><strong>' + num(D.places.length) + '</strong> places to eat and shop for food, with <strong>' + num(n) + '</strong> inspections posted since ' + day(D.from) + '. The newest is from ' + day(newest) + '.</p>' +
+      '<form class="eats" data-form="food" role="search"><label for="foodq">Name, street or kind of place</label><input id="foodq" type="search" data-food="q" value="' + esc(want.q) + '" placeholder="Park Road" autocomplete="off"><div>' + pick('foodt', 'Kind', 'type', uniq('type')) + pick('foods', 'District', 'smd', uniq('smd')) + '</div></form><div id="foodlist">' + results() + '</div></div>' +
+      '<aside class="help"><h2>What the words mean</h2><dl><div><dt>Priority</dt><dd>Bears directly on whether food can make someone sick. DC gives up to 5 days to fix it.</dd></div><div><dt>Priority foundation</dt><dd>Supports a priority rule, such as having a thermometer or test strips. Also 5 days.</dd></div><div><dt>Core</dt><dd>Everything else, such as labels, upkeep and storage. Up to 14 days.</dd></div><div><dt>Follow-up</dt><dd>A return visit that checks only what was marked before.</dd></div></dl><p class="fine">DC does not give a score or letter grade, so none is shown here. <a href="' + RULES + '">DC Health’s guide to inspections</a></p></aside></div>' +
+      '<section class="note"><h2>About these inspections</h2><p>An inspection is what one inspector saw on one day. DC Health visits higher-risk kitchens more often, so a longer list of visits is not a bad sign by itself.</p>' +
+      '<p>DC Health’s site can only be searched by ward, so this page takes its Ward 1 list and keeps the businesses whose street address DC’s own address list puts in ANC 1A. ' + (D.unmatched ? num(D.unmatched) + ' Ward 1 ' + (D.unmatched === 1 ? 'address was' : 'addresses were') + ' not on that list, so a business here could be missing. ' : '') + 'A business DC Health filed under the wrong ward would be missing too. Food trucks and carts are left out, because they are registered to an address where they do not sell.</p>' +
+      '<p>“Kind” is DC Health’s own label. When a business changes owners it gets a new record, so older inspections may sit under an earlier name. DC Health says that reports may be incomplete, and that a report allowing a place to reopen can be posted late. Check its report before relying on anything here.</p>' +
+      '<p>Source: <a href="' + SITE + '">DC Health, Food and Hygiene Facility Inspections</a>. Last checked ' + day(D.made.slice(0, 10)) + '.</p></section>';
+  }
+  function paint() {
+    box.innerHTML = '<article style="--t:#922f67"><header class="thead"><div class="wrap"><span class="ic">' + ICON + '</span><div><h1>Food inspections</h1><p>What DC Health found at restaurants, groceries, and other places that sell food in Columbia Heights</p></div></div></header><div class="wrap">' + body() +
+      '<div class="more" role="navigation" aria-label="Related pages"><a href="#/economy">Local economy</a><a href="#/health">Health</a><a href="#/">Home</a></div></div></article>';
+  }
+  async function show(main) {
+    document.title = 'Food inspections | Columbia Heights Data'; box = main; paint();
+    if (D) return;
+    try { var r = await fetch('data/food.json', { cache: 'no-cache' }); if (!r.ok) throw 0; D = await r.json(); D.places.sort(function (a, b) { return a.visits[0].date < b.visits[0].date ? 1 : a.visits[0].date > b.visits[0].date ? -1 : a.name < b.name ? -1 : 1; }); failed = false; } catch (e) { failed = true; }
+    if (location.hash === '#/food') paint();
+  }
+  function change(e) { var k = e.target.getAttribute && e.target.getAttribute('data-food'); if (!k || !D) return; want[k] = e.target.value; document.getElementById('foodlist').innerHTML = results(); }
+  document.addEventListener('input', change);
+  root.CHFood = { show: show, link: '<section class="block"><h2>Food inspections</h2><p>Look up a restaurant, grocery or bakery and see what DC Health found on its last visits.</p><a class="btn" href="#/food">Look up a business</a></section>' };
+})(window);
