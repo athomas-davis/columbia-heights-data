@@ -113,5 +113,5 @@ body{top:0!important}body>.skiptranslate,.goog-te-spinner-pos,#goog-gt-tt{displa
 .cityline{text-align:center;font-size:19px;margin-top:46px;color:var(--soft)}.cityline a{font-weight:700}
 .chart h2{font-size:21px;margin:30px 0 8px}.chart text.end{font-weight:800;font-size:17px;fill:var(--ink)}.slot{fill:transparent}.slot:hover{fill:#171c2e1f}
 .nums{margin-top:22px}.nums summary{cursor:pointer;font-weight:700}.nums .scroll{margin-top:10px}
-.block .sub{font-size:21px;margin:34px 0 8px}.block>.here{color:var(--ink);font-size:18px;margin-top:20px}.block tr.hot td{background:var(--mist);font-weight:700}
+.block .sub{font-size:21px;margin:34px 0 8px}.block>.here{color:var(--ink);font-size:18px;margin-top:20px}.pct{display:block;font-size:15.5px;color:var(--soft)}.block tr.mine td{background:var(--mist);font-weight:700}
 .grades{display:flex;gap:26px}.grades i{display:block;font-size:15.5px;font-weight:400;font-style:normal;color:var(--soft)}#wards{scroll-margin-top:84px}
