@@ -1,5 +1,5 @@
 (function () {
-  var cfg = CH_CFG, H = CHHouses, X = CHTopics, T = X.T, num = X.num, esc = X.esc, day = X.day, ORDER = CHData.TOPICS;
+  var cfg = CH_CFG, H = CHHouses, X = CHTopics, T = X.T, num = X.num, esc = X.esc, day = X.day, ORDER = CHData.TOPICS, PAGES = ORDER.concat(['dc-economy']);   // PAGES: the ten topics, then the page about all of DC
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var api = CHData.make(cfg), thisYear = new Date().getFullYear(), year = CHData.defaultYear(cfg), main = document.getElementById('main');
   var S = {}, smds = null, busy = {};       // S[year] = { topics, errors, made }
@@ -183,7 +183,7 @@
   function home() {
     document.title = 'Columbia Heights Data';
     main.innerHTML = '<section class="hero"><div class="wrap"><div class="say"><h1><span class="hi">Welcome to</span>Columbia Heights Data</h1><div class="rule"></div><p>How the neighborhood is doing, in numbers anyone can check.</p></div><div class="street" data-f="street">' + heroStreet() + '</div></div></section>' + SWOOSH +
-      '<section class="sec" style="padding-top:44px"><div class="wrap"><h2 class="skiphead" style="position:absolute;left:-9999px">Topics</h2><ul class="circles">' + ORDER.map(function (k) { return '<li><a href="#/' + k + '">' + icon(k) + '<b>' + T[k].name + '</b><span class="f" data-f="c-' + k + '">' + circleFact(k) + '</span></a></li>'; }).join('') + '</ul></div></section>' +
+      '<section class="sec" style="padding-top:44px"><div class="wrap"><h2 class="skiphead" style="position:absolute;left:-9999px">Topics</h2><ul class="circles">' + ORDER.map(function (k) { return '<li><a href="#/' + k + '">' + icon(k) + '<b>' + T[k].name + '</b><span class="f" data-f="c-' + k + '">' + circleFact(k) + '</span></a></li>'; }).join('') + '</ul><p class="cityline">How is the whole city doing? See <a href="#/dc-economy">DC’s economy</a>: jobs, offices, hotels, and the city’s budget.</p></div></section>' +
       '<section class="sec" id="dashboards" style="padding-top:20px"><div class="wrap"><h2 class="thick">Our dashboards</h2>' + boards() + '</div></section>' +
       finder() +
       '<section class="sec"><div class="wrap"><h2 class="thick">What’s changed</h2><p class="lead" data-f="asof">' + asof() + '</p><ul class="news" data-f="news">' + news() + '</ul></div></section>' + (cfg.showFeedback ? tellUs() : '') + questions();
@@ -212,12 +212,13 @@
   function topic(k) {
     var c = T[k], t = get(k); document.title = c.name + ' | Columbia Heights Data';
     var h = '<article style="--t:' + c.color + '"><header class="thead"><div class="wrap">' + '<span class="ic">' + c.icon + '</span><div><h1>' + c.name + '</h1><p>' + c.ask + '</p></div></div></header><div class="wrap">';
-    if (!t) h += err(k) ? '<div class="err"><b>These figures did not load.</b> DC’s data server did not answer. <button class="btn" data-act="retry" style="margin-left:10px">Try again</button></div>' : '<p class="ctl">Counting records from Open Data DC. This usually takes under 15 seconds.</p>';
+    if (c.render) h += c.render();
+    else if (!t) h += err(k) ? '<div class="err"><b>These figures did not load.</b> DC’s data server did not answer. <button class="btn" data-act="retry" style="margin-left:10px">Try again</button></div>' : '<p class="ctl">Counting records from Open Data DC. This usually takes under 15 seconds.</p>';
     else if (c.places) h += placesPage(t);
     else if (c.page) h += c.page === 'health' ? healthPage(t) : homelessPage(t);
     else {
       h += '<div class="ctl">' + yearPick() + '<span>' + span(t) + '</span></div>';
-      h += '<div class="two"><div><p class="big"><strong>' + num(t.n) + '</strong> ' + c.unit[t.n === 1 ? 0 : 1] + (t.whole ? ' in ' + year : ' so far in ' + year) + '. ' + X.line(t, year) + '.</p>' + (t.city ? '<p class="wide">' + X.wide(k, t, year, (get('community') || {}).people) + '</p>' : '') + '<div class="chart"><div class="legend"><span><i></i>' + year + '</span><span><i class="ln"></i>' + (year - 1) + '</span></div>' + months(t, { color: c.color }) + '</div></div>' +
+      h += '<div class="two"><div><p class="big"><strong>' + num(t.n) + '</strong> ' + c.unit[t.n === 1 ? 0 : 1] + (t.whole ? ' in ' + year : ' so far in ' + year) + '. ' + X.line(t, year) + '.</p>' + (t.city ? '<p class="wide">' + X.wide(k, t, year, (get('community') || {}).people) + '</p>' : '') + (c.see ? '<p class="wide">' + c.see + '</p>' : '') + '<div class="chart"><div class="legend"><span><i></i>' + year + '</span><span><i class="ln"></i>' + (year - 1) + '</span></div>' + months(t, { color: c.color }) + '</div></div>' +
         '<dl class="facts">' + c.facts(t, year).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + (f[2] ? '<small>' + f[2] + '</small>' : '') + '</dd></div>'; }).join('') + '</dl></div>';
       if (c.ontime && t.ontime && t.ontime.types.length) h += '<section class="block"><h2>Finished on time, by request type</h2><p>The ten types with the most due dates so far. A request is on time if DC closed it by the date it set.</p><div class="scroll"><table><thead><tr><th>Request type</th><th class="barc"></th><th class="num">On time</th><th class="num">A year earlier</th><th class="num">Requests due</th></tr></thead><tbody>' + t.ontime.types.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td class="barc"><span class="track"><span class="b" style="width:' + (r.met / r.due * 100).toFixed(1) + '%"></span></span></td><td class="num"><b>' + X.pct(r.met, r.due) + '</b></td><td class="num">' + (r.dueP >= 20 ? X.pct(r.metP, r.dueP) : 'Too few') + '</td><td class="num">' + num(r.due) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
       if ((t[c.parts || 'parts'] || []).length) h += '<section class="block"><h2>' + c.partsTitle + '</h2>' + table(t[c.parts || 'parts'], c.head, k) + '</section>';
@@ -227,8 +228,8 @@
       if (k === 'streets' && t.safety) h += streetSafety(t.safety);
       if (c.projects) h += '<section class="block"><h2>Affordable housing projects</h2><div class="scroll"><table><thead><tr><th>Project</th><th>Status</th><th>Finish date DC lists</th><th>District</th><th class="num">Affordable homes</th></tr></thead><tbody>' + t.projects.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + p.status + '</td><td>' + (p.end ? new Date(p.end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Not listed') + '</td><td>' + p.smd + '</td><td class="num"><b>' + num(p.units) + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
     }
-    h += '<section class="note"><h2>About these numbers</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t ? '<button class="btn" data-act="csv" data-k="' + k + '">Download these figures</button>' : '') + '</div></section>';
-    h += '<div class="more" role="navigation" aria-label="Other topics">' + ORDER.filter(function (o) { return o !== k; }).map(function (o) { return '<a href="#/' + o + '">' + icon(o) + T[o].name + '</a>'; }).join('') + '</div></div></article>';
+    h += '<section class="note"><h2>About these numbers</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t || c.csv ? '<button class="btn" data-act="csv" data-k="' + k + '">Download these figures</button>' : '') + '</div></section>';
+    h += '<div class="more" role="navigation" aria-label="Other topics">' + PAGES.filter(function (o) { return o !== k; }).map(function (o) { return '<a href="#/' + o + '">' + icon(o) + T[o].name + '</a>'; }).join('') + '</div></div></article>';
     main.innerHTML = h;
   }
   // from the Street Safety dashboard, which counts these once a day
@@ -314,7 +315,7 @@
   }
   var QA = [
     ['Where do these numbers come from?', 'Mostly from records DC agencies publish on <a href="https://opendata.dc.gov">Open Data DC</a>. Health estimates come from the CDC. Each topic page names its source, and the <a href="#/about">About page</a> explains how things are counted.'],
-    ['How often are they updated?', 'Every morning, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts are updated manually because those data are not located in Open Data DC yet, and each shows its latest entry date.'],
+    ['How often are they updated?', 'Every morning, from whatever DC has posted. Some agencies run a few days behind. Overdose and homelessness counts, and the figures on DC’s economy, are updated manually because those data are not located in Open Data DC yet, and each shows its latest entry date.'],
     ['Why is a number different from one I saw somewhere else?', 'Usually because of the area or the dates. These pages cover only the ten districts of ANC 1A, while many reports use wards or ZIP codes. DC also corrects its records after posting them.'],
     ['If a number went up, does that mean things got worse?', 'Not always. More 311 requests can mean more problems, or more neighbors speaking up. Comparing with all of DC, shown on each topic page, helps you tell a local change from a citywide one.'],
     ['How do I report a problem on my block?', 'Call 311 or go to <a href="https://311.dc.gov">311.dc.gov</a>. In an emergency, call 911. This site shows requests but cannot take them. You can also <a href="#/district">contact your Commissioner</a> and share the problem with them.'],
@@ -372,7 +373,7 @@
       ]) +
       part('The numbers', [
         ask('Where do these numbers come from?', ['Mostly from records DC agencies publish on <a href="https://opendata.dc.gov">Open Data DC</a>, counted for this neighborhood. The few figures that are estimates, or that DC adds up itself, are labeled on the page. Every source is listed at the bottom of this page.']),
-        ask('How do you decide what to include?', ['A measure needs a public source that covers an area as small as Columbia Heights and gets updated. A few citywide figures, such as the yearly homelessness count, are here because no neighborhood figure exists. Those are labeled as covering all of DC.']),
+        ask('How do you decide what to include?', ['A measure needs a public source that covers an area as small as Columbia Heights and gets updated. A few citywide figures, such as the yearly homelessness count, are here because no neighborhood figure exists. Those are labeled as covering all of DC. One page, <a href="#/dc-economy">DC’s economy</a>, is about the whole city on purpose, because jobs and the city budget shape what happens here.']),
         ask('How often are they updated?', [answer('How often'), '<p data-f="made">' + (s && s.made ? 'The figures you are looking at were counted on ' + day(s.made) + ' from DC’s live records.' : 'Figures are being counted now.') + '</p>']),
         ask('How are two years compared?', ['During the year, each count runs from January 1 to the newest record DC has posted, and is set beside the same dates a year earlier. Each January the site stays on the year that just ended until February, because a few days is too little to compare.']),
         ask('How does the comparison with all of DC work?', ['Citywide changes use the same records and the same dates. Columbia Heights’ share of DC’s residents comes from the 2020 Census. For 311, a request counts as finished on time if DC closed it by the due date DC set.']),
@@ -389,7 +390,7 @@
         ask('Can I download the data?', [answer('Can I download')]),
         ask('I need help using this site, or a different format. Who do I contact?', [answer('I need help')])
       ]) +
-      '<section class="part src"><div class="wrap"><h2>Sources</h2><div class="scroll"><table><thead><tr><th>Topic</th><th>Source</th><th>Newest record</th></tr></thead><tbody>' + ORDER.map(function (k) { var t = get(k); return '<tr><td><a href="#/' + k + '">' + T[k].name + '</a></td><td><a href="' + T[k].source[1] + '">' + T[k].source[0] + '</a></td><td>' + (t && t.through ? (t.whole ? 'Full year' : day(t.through)) : k === 'community' ? 'Varies by list' : k === 'health' ? 'Overdoses through ' + cfg.overdose.latest.split(' to ')[1] : k === 'homeless' ? cfg.homeless.night : '') + '</td></tr>'; }).join('') + '</tbody></table></div></div></section>' + neighbors();
+      '<section class="part src"><div class="wrap"><h2>Sources</h2><div class="scroll"><table><thead><tr><th>Topic</th><th>Source</th><th>Newest record</th></tr></thead><tbody>' + PAGES.map(function (k) { var t = get(k); return '<tr><td><a href="#/' + k + '">' + T[k].name + '</a></td><td><a href="' + T[k].source[1] + '">' + T[k].source[0] + '</a></td><td>' + (t && t.through ? (t.whole ? 'Full year' : day(t.through)) : k === 'community' ? 'Varies by list' : k === 'health' ? 'Overdoses through ' + cfg.overdose.latest.split(' to ')[1] : k === 'homeless' ? cfg.homeless.night : T[k].newest || '') + '</td></tr>'; }).join('') + '</tbody></table></div></div></section>' + neighbors();
   }
   // a street of neighbors to close the page
   function neighbors() {
@@ -431,7 +432,7 @@
   addEventListener('scroll', function () { tip(); }, { passive: true });
   function shut() { $$('.drop').forEach(function (d) { d.classList.remove('open'); $('button', d).setAttribute('aria-expanded', 'false'); }); }
   function close() { shut(); $('#nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded', 'false'); }
-  $('#topicmenu').innerHTML = ORDER.map(function (k) { return '<a href="#/' + k + '">' + icon(k) + T[k].name + '</a>'; }).join('');
+  $('#topicmenu').innerHTML = PAGES.map(function (k) { return '<a href="#/' + k + '">' + icon(k) + T[k].name + '</a>'; }).join('');
   $$('.drop>button').forEach(function (b) { b.onclick = function () { var d = b.parentNode, o = !d.classList.contains('open'); shut(); d.classList.toggle('open', o); b.setAttribute('aria-expanded', o); }; });
   $('.burger').onclick = function () { var o = $('#nav').classList.toggle('open'); this.setAttribute('aria-expanded', o); };
   document.addEventListener('click', function (e) { if (!e.target.closest('.drop')) shut(); var a = e.target.closest('a[href="' + location.hash + '"]'); if (a) { close(); if (location.hash.length > 2) route(); } });
@@ -448,16 +449,21 @@
     var b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'retry') { S[year].errors = {}; live(year); route(true); }
     if (b.dataset.act === 'csv') csv(b.dataset.k);
+    if (b.dataset.act === 'wards') { e.preventDefault(); e.stopPropagation(); $('#wards').scrollIntoView(); }
   });
   function csv(k) {
+    if (k && T[k].csv) return save(T[k].csv(), k);
     var rows = [['Topic', 'Measure', String(year), 'Same dates ' + (year - 1), 'Through', 'All of DC']];
     (k ? [k] : ORDER).forEach(function (q) {
       var t = get(q); if (!t) return; var th = t.through ? day(t.whole ? t.through - 1 : t.through) : '';
       measures(q, t).forEach(function (m) { rows.push([T[q].name, m[0], m[1], m[2] == null ? '' : m[2], th, m[4] || '']); });
       if (k) { (t.parts || []).forEach(function (p) { if (q !== 'cleaner') rows.push([T[q].name, p.name, p.n, p.prior, th]); }); (t.months || []).forEach(function (v, i) { rows.push([T[q].name, FULL[i], v == null ? '' : v, t.before[i], '']); }); Object.keys(t.smd || {}).sort().forEach(function (s) { rows.push([T[q].name, 'District ' + s, t.smd[s], (t.smdPrior || {})[s] || 0, th]); }); if (q === 'community') t.places.forEach(function (g) { g.list.forEach(function (p) { rows.push([g.kind, p.name, '', '', p.smd]); }); }); }
     });
+    save(rows, (k || 'scorecard') + '-' + year);
+  }
+  function save(rows, name) {
     var text = rows.map(function (r) { return r.map(function (v) { v = String(v); if (/^[=+@\-]/.test(v) && isNaN(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })); a.download = 'columbia-heights-' + (k || 'scorecard') + '-' + year + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })); a.download = 'columbia-heights-' + name + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
   addEventListener('hashchange', route);
   boot();
