@@ -451,7 +451,15 @@
     }
     return { start: start, build: build, topic: async function (k, y) { await start(); return topics[k](y); } };
   }
+  // CDC's estimates come out once a year. If they don't arrive, or arrive with measures missing, the last
+  // good set stays as a whole, with its own survey year, and no blank replaces it.
+  function keepEstimates(cfg, k, now, last) {
+    if (!now || !cfg.estimates[k]) return now;
+    var names = cfg.estimates[k].map(function (m) { return m[1]; }), good = function (t) { return (t && Array.isArray(t.est) ? t.est : []).filter(function (m) { return names.indexOf(m.name) >= 0 && typeof m.here === 'number' && typeof m.dc === 'number' && isFinite(m.here) && isFinite(m.dc); }); };
+    var fresh = good(now), old = good(last), all = old.every(function (o) { return fresh.some(function (f) { return f.name === o.name; }); }), est = all ? fresh : old;
+    return Object.assign({}, now, { est: est.length ? est : null });
+  }
   function defaultYear(cfg, now) { now = now || new Date(); var y = now.getFullYear(); return now.getMonth() + 1 < cfg.newYearStarts ? y - 1 : y; }
-  var api = { make: make, defaultYear: defaultYear, locator: locator, getJson: getJson, TOPICS: ['safer', 'streets', 'cleaner', 'greener', 'services', 'housing', 'economy', 'health', 'homeless', 'community'] };
+  var api = { make: make, defaultYear: defaultYear, keepEstimates: keepEstimates, locator: locator, getJson: getJson, TOPICS: ['safer', 'streets', 'cleaner', 'greener', 'services', 'housing', 'economy', 'health', 'homeless', 'community'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CHData = api;
 })(typeof window !== 'undefined' ? window : globalThis);
