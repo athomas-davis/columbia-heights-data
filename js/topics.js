@@ -67,12 +67,12 @@
     homeless: { name: 'Homelessness', color: '#4a2589', ask: 'How many people are without a home, and how many struggle to pay for one',
       icon: P('<path d="M6 40L24 9l18 31zM24 9l3-4M24 9l-3-4"/><path d="M24 22l-8 18h16z"/>'),
       fact: function () { return num(CH_CFG.homeless.total) + ' people across DC'; }, page: 'homeless',
-      note: ['DC counts people who are homeless on one night each winter and reports one total for the whole city. We found no neighborhood or ward figure, so none is shown here.', 'A snow emergency limited the 2026 street count. DC estimated the number of people outside from that night’s results, meal programs, drop-in centers and a statistical model.', 'DC’s online list of homeless services still includes a program that has closed, so it is not repeated here. The hotline has current information.'],
+      note: ['DC counts people who are homeless on one night each winter and reports one total for the whole city. We found no neighborhood or ward figure, so none is shown here.', 'A snow emergency limited the 2026 street count. DC estimated the number of people outside from that night’s results, meal programs, drop-in centers and a statistical model.'],
       source: ['The Community Partnership for the Prevention of Homelessness; Deputy Mayor for Health and Human Services; CDC PLACES', 'https://community-partnership.org/homelessness-in-dc/'] },
     community: { name: 'Community', color: '#2c5c74', ask: 'Schools, clinics, groceries and other places people rely on',
       icon: P('<circle cx="16" cy="15" r="6"/><circle cx="34" cy="18" r="4.5"/><path d="M5 40c0-9 4-14 11-14s11 5 11 14M30 28c1-.700 2.5-1 4-1 6 0 9 4 9 11"/>'),
       fact: function (t) { return num(t.people) + ' residents'; }, places: true,
-      note: ['Lists come from several DC agencies and are updated on different schedules, so a place that just opened or closed may be wrong here.', 'Residents and homes are from the 2020 Census, adding up every census block centered inside the neighborhood.'], source: ['Open Data DC and the U.S. Census Bureau', 'https://opendata.dc.gov'] }
+      note: ['Lists come from several DC agencies, and a place that just opened or closed may be wrong here.', 'Residents and homes are from the 2020 Census, adding up every census block centered inside the neighborhood.'], source: ['Open Data DC and the U.S. Census Bureau', 'https://opendata.dc.gov'] }
   };
   function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : 'No data'; }
   // how the same count moved across the whole city
