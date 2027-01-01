@@ -56,7 +56,7 @@ var CH_PLANS = {
     st16: ['16th Street and its small parks', 38.92855, -77.03628], irving: ['Irving Street', 38.92868, -77.0345], park: ['Park Road', 38.9309, -77.0344], st13: ['13th Street', 38.9322, -77.0297], st11: ['11th Street', 38.9307, -77.0279], hiatt: ['Hiatt Place', 38.92965, -77.03405], all: ['Whole neighborhood']
   },
   now: [
-    ['The next citywide plan', 'The Office of Planning is writing DC 2050, which will replace the Comprehensive Plan. Its schedule sends the plan to the Council after June 2027, for a decision that fall or winter.', 'dc50'],
+    ['The next citywide plan', 'The Office of Planning is writing DC 2050, which will replace the Comprehensive Plan. It plans to send the plan to the Council in June 2027. The Council and Congress are due to consider it from July 2027 through February 2028.', 'dc50'],
     ['A first round of money for small projects', 'The Office of Planning offered up to $200,000 for furniture, shade, planting, art and events that carry out the new framework. Applications closed November 30, 2026. The work is due to run from January through September 2027.', 'grant']
   ],
   recs: [
