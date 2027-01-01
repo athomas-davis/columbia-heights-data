@@ -17,7 +17,7 @@ var CH_PLANS = {
     bikes: ['DC list of Capital Bikeshare stations', 'https://opendata.dc.gov/datasets/capital-bikeshare-locations'],
     dgs: ['DGS park projects', 'https://dgs.dc.gov/page/dpr-park-and-recreation-center-projects'],
     ct16: ['Greater Greater Washington on the 2016 study', 'https://ggwash.org/view/43486/new-bike-and-bus-lanes-could-soon-carry-you-from-columbia-heights-to-brookland'],
-    dc50: ['Office of Planning, DC 2050 outlook', 'https://planning.dc.gov/sites/default/files/dc/sites/op/page_content/attachments/DC%202050%20Short%20Paper.pdf'],
+    dc50: ['DC 2050 project site', 'https://dc2050.dc.gov/'],
     ddot13: ['DDOT capital project list, early 2013, page 3', 'https://dccouncil.gov/wp-content/uploads/2018/budget_responses/Appendix_L_CapitalFunds.pdf'],
     opstat: ['Office of Planning, Comprehensive Plan progress report, 2016, page 32', 'https://planning.dc.gov/sites/default/files/dc/sites/op/publication/attachments/ComprehensivePlan_1.pdf'],
     dcart: ['DC Commission on the Arts and Humanities, public art collection', 'https://dcarts.emuseum.com/objects/3355/resonance'],
