@@ -192,7 +192,7 @@ var CH_PLANS = {
   // ideas that keep coming back: idea, the plans it is in, what happened
   again: [
     ['Safer crossings at 14th Street, Park Road and Irving Street', ['realm', 'retail', 'comp', 'vision'], 'Rebuilt by 2010 and changed again in 2020. The next round is on hold.'],
-    ['A group to run the business district', ['realm', 'retail', 'vision'], 'A Main Street program began in 2016. There is no business improvement district.'],
+    ['Formation of a Business Improvement District to oversee the management and maintenance of public realm improvements', ['realm', 'vision'], 'A Main Street program began in 2016. There is no business improvement district.'],
     ['Help for small shops', ['nif', 'retail', 'c14', 'comp'], 'The Main Street program offers grants of up to $5,000.'],
     ['Better buses on 14th Street', ['c14', 'comp', 'vision'], 'Changes were made in 2020. Work north of Newton Street is due in 2027.'],
     ['Comfortable bus stops', ['realm', 'retail', 'vision'], 'We found no record of the special shelters or the new stops.'],
