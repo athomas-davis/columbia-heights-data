@@ -33,6 +33,9 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 
 `node scripts/bundle.js out.html` packs the site into a single file.
 
+### Neighborhood Planning page
+`js/plans-data.js` holds every recommendation, its status and its sources. Nothing updates it by itself. To change a status, edit `st` and `now`, add the source to `links` if it is new, and move `checked` to the day you looked.
+
 ## Counting rules
 - A record is in the neighborhood if its point is inside, or on the edge of, the ten ANC 1A districts. Crime uses MPD's own ANC label. Business licenses use DC's ANC label. Bike lanes use DDOT's.
 - Totals are added up from downloaded records. DC's server can count inside an outline, but it gave three different answers to the same crime question.

@@ -1,5 +1,5 @@
 (function () {
-  var cfg = CH_CFG, H = CHHouses, X = CHTopics, T = X.T, num = X.num, esc = X.esc, day = X.day, ORDER = CHData.TOPICS, PAGES = ORDER.concat(['dc-economy']);   // PAGES: the ten topics, then the page about all of DC
+  var cfg = CH_CFG, H = CHHouses, X = CHTopics, T = X.T, num = X.num, esc = X.esc, day = X.day, ORDER = CHData.TOPICS, PAGES = ORDER.concat(['dc-economy', 'plans']);   // PAGES: the ten topics, then the page about all of DC
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var api = CHData.make(cfg), newestYear = CHData.defaultYear(cfg), year = newestYear, main = document.getElementById('main');
   var S = {}, smds = null, busy = {};       // S[year] = { topics, errors, made }
@@ -234,9 +234,9 @@
       if (c.projects) h += '<section class="block"><h2>Affordable housing projects</h2><div class="scroll"><table><thead><tr><th>Project</th><th>Status</th><th>Finish date DC lists</th><th>District</th><th class="num">Affordable homes</th></tr></thead><tbody>' + t.projects.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + p.status + '</td><td>' + (p.end ? new Date(p.end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Not listed') + '</td><td>' + p.smd + '</td><td class="num"><b>' + num(p.units) + '</b></td></tr>'; }).join('') + '</tbody></table></div></section>';
     }
     if (k === 'economy' || k === 'health') h += CHFood.link;
-    h += '<section class="note"><h2>About these numbers</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t || c.csv ? '<button class="btn" data-act="csv" data-k="' + k + '">Download these figures</button>' : '') + '</div></section>';
+    h += '<section class="note"><h2>' + (k === 'plans' ? 'About this page' : 'About these numbers') + '</h2>' + c.note.map(function (n) { return '<p>' + n + '</p>'; }).join('') + '<p>Source: <a href="' + c.source[1] + '">' + c.source[0] + '</a></p><div class="btns">' + (c.board ? '<a class="btn" href="' + c.board[1] + '">' + c.board[0] + '</a>' : '') + (t || c.csv ? '<button class="btn" data-act="csv" data-k="' + k + '">' + (k === 'plans' ? 'Download this list' : 'Download these figures') + '</button>' : '') + '</div></section>';
     h += '<div class="more" role="navigation" aria-label="Other topics">' + PAGES.filter(function (o) { return o !== k; }).map(function (o) { return '<a href="#/' + o + '">' + icon(o) + T[o].name + '</a>'; }).join('') + '</div></div></article>';
-    main.innerHTML = h; if (k === 'greener') CHParks.show($('#parkmap'), function (id) { return seats()[id]; }); if (k === 'economy') CHBiz.show($('#bizmap'), function (id) { return seats()[id]; });
+    main.innerHTML = h; if (k === 'greener') CHParks.show($('#parkmap'), function (id) { return seats()[id]; }); if (k === 'economy') CHBiz.show($('#bizmap'), function (id) { return seats()[id]; }); if (k === 'plans') CHPlans.show($('#planmap'));
   }
   function funding() {
     var f = cfg.funding;
