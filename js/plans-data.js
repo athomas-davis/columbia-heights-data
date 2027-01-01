@@ -18,7 +18,9 @@ var CH_PLANS = {
     dgs: ['DGS park projects', 'https://dgs.dc.gov/page/dpr-park-and-recreation-center-projects'],
     ct16: ['Greater Greater Washington on the 2016 study', 'https://ggwash.org/view/43486/new-bike-and-bus-lanes-could-soon-carry-you-from-columbia-heights-to-brookland'],
     dc50: ['Office of Planning, DC 2050 outlook', 'https://planning.dc.gov/sites/default/files/dc/sites/op/page_content/attachments/DC%202050%20Short%20Paper.pdf'],
-    ddot10: ['DDOT project record, 2010, in the University at Buffalo archive', 'https://rudybruneraward.lib.buffalo.edu/item/206141'],
+    ddot13: ['DDOT capital project list, early 2013, page 3', 'https://dccouncil.gov/wp-content/uploads/2018/budget_responses/Appendix_L_CapitalFunds.pdf'],
+    opstat: ['Office of Planning, Comprehensive Plan progress report, 2016, page 32', 'https://planning.dc.gov/sites/default/files/dc/sites/op/publication/attachments/ComprehensivePlan_1.pdf'],
+    dcart: ['DC Commission on the Arts and Humanities, public art collection', 'https://dcarts.emuseum.com/objects/3355/resonance'],
     dpr26: ['DPR capital budget, fiscal 2026, page 243', 'https://cfo.dc.gov/sites/default/files/dc/sites/ocfo/publication/attachments/ha_dpr_capital_2026o.pdf'],
     dpr27: ['DPR capital budget, fiscal 2027, page 253', 'https://cfo.dc.gov/sites/default/files/dc/sites/ocfo/publication/attachments/ha0_dpr_capital_2027a_0.pdf'],
     arts: ['DC budget, Commission on the Arts and Humanities', 'https://cfo.dc.gov/sites/default/files/dc/sites/ocfo/publication/attachments/bx0.pdf'],
@@ -42,7 +44,7 @@ var CH_PLANS = {
   },
   // the plans, oldest first. link: a key from `links`
   plans: {
-    realm: ['Public Realm Framework', 2004, 'p04', 'Streets, sidewalks and the Civic Plaza. The Office of Planning expected the central streets to be finished by fall 2006 for about $7 to $8 million. They were mostly finished in October 2010. The project cost $19.4 million, though it may have covered more than the first estimate did.', 'ddot10'],
+    realm: ['Public Realm Framework', 2004, 'p04', 'Streets, sidewalks and the Civic Plaza. The Office of Planning expected the central streets to be finished by fall 2006 for about $7 to $8 million. DDOT finished rebuilding 14th Street, from Columbia Road to Newton Street, and part of Park Road in May 2011. It spent $12.9 million on that project, which may cover more than the first estimate did. The Office of Planning lists the plan as complete.', ['ddot13', 'opstat']],
     nif: ['Neighborhood Investment Fund Plan', 2008, 'nif', 'How to spend a city fund on housing, jobs, youth programs and small businesses here. The law that created the fund was repealed as of September 30, 2014.', 'niflaw'],
     retail: ['Retail Action Strategy, Central 14th Street', 2009, 'ras', 'How to help shops on 14th Street from Park Road north, and on Park Road from 14th to 16th Street.'],
     c14: ['Central 14th Street Vision Plan', 2012, 'c14', 'This plan starts at Spring Road, the northern edge of Columbia Heights, and runs to Longfellow Street. We track only the parts about Spring Road, the blocks just north of it, or the whole corridor.'],
@@ -59,12 +61,12 @@ var CH_PLANS = {
   ],
   recs: [
     { y: 'realm', at: 'plaza', t: 'Build a Civic Plaza with a fountain, seat walls, a stepped lawn and trees', p: 'ES.3, 2.5', who: '', st: 'done', now: 'The plaza and its mosaic fountain, called “Resonance,” were finished in October 2009.', src: ['arts', 'comp'] },
-    { y: 'realm', at: 'metro', t: 'Carry the plaza’s paving pattern, art and trees to the Metro entrances', p: 'ES.3, 2.4', who: '', st: 'done', now: 'The Metro plazas were built with elements that match the Civic Plaza, including mosaics.', src: ['ddot10'] },
-    { y: 'realm', at: 'st14', t: 'Widen the sidewalks on 14th Street in the center of the neighborhood', p: 'ES.4, 2.8', who: '', st: 'done', now: 'Sidewalks were widened, with room for walking, café tables and street furniture. The street work was mostly finished in October 2010.', src: ['ddot10', 'park11'] },
+    { y: 'realm', at: 'metro', t: 'Carry the plaza’s paving pattern, art and trees to the Metro entrances', p: 'ES.3, 2.4', who: '', st: 'done', now: 'The plaza at the Metro has a 15-foot mosaic by the artist who made the Civic Plaza’s fountain. The Office of Planning lists the plan as complete.', src: ['dcart', 'arts', 'opstat'] },
+    { y: 'realm', at: 'st14', t: 'Widen the sidewalks on 14th Street in the center of the neighborhood', p: 'ES.4, 2.8', who: '', st: 'done', now: 'The Office of Planning lists the plan’s sidewalk improvements as complete. DDOT finished rebuilding 14th Street, from Columbia Road to Newton Street, in May 2011.', src: ['opstat', 'ddot13'] },
     { y: 'realm', at: 'st14', t: 'Shorten crossings at every corner from Monroe Street to Girard Street, and rework Monroe, Park and Kenyon, and Irving', p: 'ES.4, 2.8', who: '', st: 'partly', now: 'The Office of Planning says streets and intersections were reconfigured. We found no public list that confirms every corner.', src: ['comp'] },
     { y: 'realm', at: 'st14', t: 'Plant street trees along 14th Street', p: 'ES.5, 2.6', who: '', st: 'done', now: 'The Office of Planning lists tree planting among the parts of the plan that were carried out.', src: ['comp'] },
     { y: 'realm', at: 'st14', t: 'Add bike lanes on 14th Street', p: 'ES.4, 2.8', who: '', st: 'done', now: 'DDOT lists finished bike lanes on 14th Street from Irving Street north. The block from Irving Street to Park Road got a protected lane in 2020.', src: ['lanes', 'bus14'] },
-    { y: 'realm', at: 'st14', t: 'Put public art along 14th Street and in the plazas', p: 'ES.5, 2.30', who: 'Commission on the Arts and Humanities', st: 'done', now: 'The project spent $200,000 on public art, including mosaics in both plazas. The Civic Plaza’s mosaic fountain was finished in 2009.', src: ['ddot10', 'arts', 'cfa'] },
+    { y: 'realm', at: 'st14', t: 'Put public art along 14th Street and in the plazas', p: 'ES.5, 2.30', who: 'Commission on the Arts and Humanities', st: 'done', now: 'Mosaics were added at the Civic Plaza, the Metro plaza and along the street. The Civic Plaza’s mosaic fountain was finished in 2009.', src: ['dcart', 'arts', 'cfa'] },
     { y: 'realm', at: 'st14', t: 'Design special bus shelters for 14th Street, with art, lighting and live arrival times', p: '2.28', who: '', st: 'none' },
     { y: 'realm', at: 'st14', t: 'Replace tall street lights with ornamental globe lights', p: 'ES.5, 2.18', who: '', st: 'none' },
     { y: 'realm', at: 'all', t: 'Form a business improvement district to maintain the core and run events in the plaza', p: 'ES.6, 3.4', who: '', st: 'not', now: 'Columbia Heights has no business improvement district. A Main Street program has helped businesses here since 2016. The 2025 framework again recommends a group to manage public spaces.', src: ['main', 'p26'] },
@@ -87,7 +89,7 @@ var CH_PLANS = {
     { y: 'realm', at: 'all', t: 'Add matching benches, trash cans, bike racks and drinking fountains, and group newspaper boxes together', p: '2.26, 2.27', who: '', st: 'partly', now: 'DC lists public bike racks in the neighborhood. We found no record of the rest.', src: ['racks'] },
     { y: 'realm', at: 'all', t: 'Encourage parking underground or behind stores, and let different users share it', p: '2.2', who: '', st: 'done', now: 'DC USA was built with a 1,000-space garage. In 2010 it began offering up to 350 spaces to commuters and monthly parkers.', src: ['garage'] },
 
-    { y: 'nif', at: 'st14', t: 'Use the fund to help build the Civic Plaza and the new 14th Street', p: '16, 24 to 34', who: '', st: 'done', now: 'The fund helped pay for construction, along with federal money.', src: ['ddot10'] },
+    { y: 'nif', at: 'st14', t: 'Use the fund to help build the Civic Plaza and the new 14th Street', p: '16, 24 to 34', who: '', st: 'none', now: 'The plaza and street were built, and DDOT calls the street work a federal aid project. We found no DC record showing that the fund helped pay.', src: ['park11', 'opstat'] },
     { y: 'nif', at: 'all', t: 'Keep existing affordable homes and add new ones', p: '24 to 34', who: '', st: 'partly', now: 'As of December 2026, DC lists 576 affordable homes finished here since 2015 and 877 more planned. Both counts include existing homes kept affordable. We can’t tell how much this plan had to do with it.', src: ['homes'] },
     { y: 'nif', at: 'all', t: 'Ask the housing department to give Columbia Heights priority for housing money', p: '24 to 34', who: 'DHCD', st: 'done', now: 'A DHCD request for proposals gave an extra point to projects in Columbia Heights and other target neighborhoods.', src: ['rfp'] },
     { y: 'nif', at: 'all', t: 'Help small shops fix up storefronts and train their owners', p: '24 to 34', who: 'DSLBD, DHCD', st: 'partly', now: 'Another program does some of this now. The Main Street program offers small businesses grants of up to $5,000.', src: ['main'] },
@@ -108,7 +110,7 @@ var CH_PLANS = {
     { y: 'retail', at: 'st14', t: 'Add signs that lead shoppers to the smaller stores', p: '', who: '', st: 'none' },
     { y: 'retail', at: 'st14', t: 'Give these blocks a name and identity of their own', p: '', who: '', st: 'none' },
     { y: 'retail', at: 'all', t: 'Set up a panel on nightlife and hospitality', p: '', who: '', st: 'none' },
-    { y: 'retail', at: 'st14', t: 'Pay to carry out the 2004 street plan', p: '', who: '', st: 'done', now: 'The street work was mostly finished in October 2010.', src: ['ddot10'] },
+    { y: 'retail', at: 'st14', t: 'Pay to carry out the 2004 street plan', p: '', who: '', st: 'done', now: 'DDOT had spent $12.9 million rebuilding 14th Street and part of Park Road by early 2013. The Office of Planning lists the 2004 plan as complete.', src: ['ddot13', 'opstat'] },
     { y: 'retail', at: 'st14', t: 'Help small shops farther north with signs in two languages, awnings, windows and store layout', p: '', who: '', st: 'partly', now: 'The Main Street program offers small businesses grants of up to $5,000. We found no program just for these blocks.', src: ['main'] },
     { y: 'retail', at: 'st14', t: 'Bring in cafés, sit-down restaurants and everyday services, such as a hardware store or dry cleaner', p: '', who: '', st: 'none' },
     { y: 'retail', at: 'st14', t: 'Turn some shops in rowhouses back into homes, so stores sit closer together', p: '', who: '', st: 'none' },
@@ -191,7 +193,7 @@ var CH_PLANS = {
   ],
   // ideas that keep coming back: idea, the plans it is in, what happened
   again: [
-    ['Safer crossings at 14th Street, Park Road and Irving Street', ['realm', 'retail', 'comp', 'vision'], 'Rebuilt by 2010 and changed again in 2020. The next round is on hold.'],
+    ['Safer crossings at 14th Street, Park Road and Irving Street', ['realm', 'retail', 'comp', 'vision'], 'Rebuilt by 2011 and changed again in 2020. The next round is on hold.'],
     ['Formation of a Business Improvement District to oversee the management and maintenance of public realm improvements', ['realm', 'vision'], 'A Main Street program began in 2016. There is no business improvement district.'],
     ['Help for small shops', ['nif', 'retail', 'c14', 'comp'], 'The Main Street program offers grants of up to $5,000.'],
     ['Better buses on 14th Street', ['c14', 'comp', 'vision'], 'Changes were made in 2020. Work north of Newton Street is due in 2027.'],
