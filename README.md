@@ -40,7 +40,8 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 - "All of DC" uses the same records and dates, without the neighborhood outline.
 - A 311 request is on time if DC closed it by the due date DC set. Duplicates, canceled and transferred requests are left out.
 - Adult health figures are CDC PLACES estimates by census tract, weighted by how much of each tract's population lives inside the neighborhood.
-- In January the site stays on the year just ended.
+- In January the site stays on the year just ended, and the new year is not offered until February (`newYearStarts` in `js/config.js`). Each topic for the year that ended is compared through its newest record, and counts as a whole year once DC has posted a record, anywhere in the city, from the new one.
+- Crashes and bus stops within 20 meters of the neighborhood line count, because the line runs down the middle of border streets. The Street Safety dashboard does the same.
 - Tree cover is added up from census blocks, because DC's by-district tree cover table uses the pre-2023 districts.
 - Food inspections come from DC Health's public site, which has no download. `Actions > Food inspections` runs Mondays and Thursdays, takes the lists for Ward 1 and the wards around it, keeps addresses that DC's address list puts in ANC 1A, and reads new reports one at a time. People's names, phone numbers and emails are never saved. To fill in three years at once, run it by hand with a higher number of reports.
 - Street vending licenses are counted once per license number, and by DC's ANC label for the registered address. Spot applications are counted if their point on the city's Street Vendors map is in ANC 1A. Only totals are saved, because the license records carry owners' names and home addresses.

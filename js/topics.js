@@ -10,6 +10,10 @@
   }
   var whole = function (t, year, v) { return t.whole ? v.replace('the same dates in ', '') : v; };
   var M = function (t, y) { return whole(t, y, moved(t.n, t.prior, y)); };
+  // in January the year on the page is over, so it is not "this year" and not "so far"
+  var over = function (y) { return Date.now() >= Date.UTC(y + 1, 0, 1, 5); };
+  var upTo = function (t) { return new Date(t.through).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric' }); };
+  var when = function (t, y) { return t.whole ? 'in ' + y : over(y) ? 'in ' + y + ' through ' + upTo(t) : 'so far in ' + y; };
   var pair = function (t, a, y) { return whole(t, y, moved(a.n, a.prior, y)); };
   var OD = 'https://opendata.dc.gov/search?q=';
   var T = {
@@ -23,7 +27,7 @@
       icon: P('<circle cx="12" cy="31" r="8"/><circle cx="36" cy="31" r="8"/><path d="M12 31l7-15h11l6 15M19 16l8 15H12M30 16l-3 15M16 16h6M30 16l-1.5-5H34"/>'),
       head: ['Who was hurt', 'People'], partsTitle: 'People hurt in crashes', parts: 'hurt', fact: function (t) { return num(t.n) + ' crashes, ' + num(t.injured.n) + ' people hurt'; },
       facts: function (t, y) { return [['People hurt or killed', num(t.injured.n), pair(t, t.injured, y)], ['People killed', num(t.dead.n), num(t.dead.prior) + ' in ' + (t.whole ? '' : 'the same dates of ') + (y - 1)], ['Major injuries', num(t.major.n), num(t.major.prior) + ' in ' + (t.whole ? '' : 'the same dates of ') + (y - 1)], ['Bikeshare docks', num(t.docks), num(t.stations) + ' stations'], ['Bus stops', num(t.bus), 'And one Metro station'], ['Miles of street with a bike lane', t.laneMiles, '']]; },
-      note: ['Crashes are counted when a police report was filed. Minor crashes often are not reported.', 'DC pins crashes to the middle of the street, which is also where the neighborhood and district lines run. A crash on a border street counts here, and one on a line between two districts counts for both.', 'DC lists some people only as “other.” They are in the totals.'], source: ['District Department of Transportation, Crashes in DC', OD + 'crashes%20in%20dc'], board: ['Open the Street Safety dashboard', 'https://streets.columbiaheightsdata.com/'] },
+      note: ['Crashes are counted when a police report was filed. Minor crashes often are not reported.', 'DC pins crashes to the middle of the street, which is also where the neighborhood and district lines run. A crash on a border street counts here, and one on a line between two districts counts for both. Bus stops on either side of a border street count here too.', 'DC lists some people only as “other.” They are in the totals.'], source: ['District Department of Transportation, Crashes in DC', OD + 'crashes%20in%20dc'], board: ['Open the Street Safety dashboard', 'https://streets.columbiaheightsdata.com/'] },
     cleaner: { name: 'Cleanup', color: '#7a1f2b', unit: ['cleanup request', 'cleanup requests'], ask: 'Trash, dumping, graffiti and rodent requests made to 311',
       icon: P('<path d="M37 6L25 22M19 20l12 9M18 21c-3 7-7 11-12 13l15 9c6-2 9-7 10-14zM14 33l-3 4M21 35l-3 5"/>'),
       head: ['Kind of request', 'Requests'], partsTitle: 'By kind of request', fact: function (t) { return num(t.n) + ' cleanup requests'; },
@@ -41,7 +45,7 @@
       head: ['Request type', 'Requests'], partsTitle: 'The most common requests', fact: function (t) { return num(t.overdue) + ' requests past due'; },
       facts: function (t) { return [].concat(t.ontime && t.ontime.due ? [['Finished by DC’s due date', pct(t.ontime.met, t.ontime.due), (t.ontime.dueP ? pct(t.ontime.metP, t.ontime.dueP) + ' a year earlier. ' : '') + (t.ontime.city ? 'All of DC: ' + pct(t.ontime.city.met, t.ontime.city.due) + '.' : '')]] : [], [['Open and past due today', num(t.overdue), 'Requests made this calendar year or last. DC sets each due date.'], ['Past due by more than a year', num(t.overYear), ''], ['Open today', num(t.open), '']]); },
       ontime: true,
-      note: ['“Finished by DC’s due date” covers requests made this year whose due date has passed. DC sets a due date for each kind of request, and marks a request closed when the agency says so, which does not always mean the problem was fixed. Duplicates and canceled requests are left out of that share.', 'Every request is counted once, on the day it was made, including ones DC later closed as duplicates.', 'The 311 dashboard has each request on a map, how long agencies take, and a grade for every district.'], source: ['DC 311, City Service Requests', OD + '311%20city%20service%20requests'], board: ['Open the 311 dashboard', 'https://dc311.columbiaheightsdata.com/'] },
+      note: ['“Finished by DC’s due date” covers requests made in the year shown whose due date has passed. DC sets a due date for each kind of request, and marks a request closed when the agency says so, which does not always mean the problem was fixed. Duplicates and canceled requests are left out of that share.', 'Every request is counted once, on the day it was made, including ones DC later closed as duplicates.', 'The 311 dashboard has each request on a map, how long agencies take, and a grade for every district.'], source: ['DC 311, City Service Requests', OD + '311%20city%20service%20requests'], board: ['Open the 311 dashboard', 'https://dc311.columbiaheightsdata.com/'] },
     housing: { name: 'Housing', color: '#5c3350', unit: ['building permit', 'building permits'], ask: 'Building permits, affordable homes and vacant buildings',
       icon: P('<path d="M6 42V18l8-7 8 7v24M22 42V12h20v30M4 42h40"/><path d="M12 42v-9h4v9M12 24h4M28 19h3M34 19h3M28 27h3M34 27h3M30 42v-8h5v8"/>'),
       head: ['Permit', 'Issued'], partsTitle: 'By kind of permit', fact: function (t) { return num(t.done) + ' affordable homes finished since 2015'; },
@@ -87,12 +91,11 @@
     var d = t.n - t.prior, pc = t.prior ? Math.round(Math.abs(d) / t.prior * 100) : 0, u = c.unit[1];
     var U = u.charAt(0).toUpperCase() + u.slice(1);
     var head = !d || pc < 2 ? U + ' are about level with ' + (y - 1) : U + ' are ' + (d > 0 ? 'up ' : 'down ') + pc + '%';
-    var body = num(t.n) + ' this year, compared with ' + num(t.prior) + (t.whole ? ' in ' : ' by this point in ') + (y - 1) + '.';
-    if (t.whole) body = body.replace('this year', 'in ' + y);
+    var body = num(t.n) + (over(y) ? ' ' + when(t, y) : ' this year') + ', compared with ' + num(t.prior) + (t.whole ? ' in ' : over(y) ? ' on the same dates in ' : ' by this point in ') + (y - 1) + '.';
     if (k === 'streets') body += ' ' + num(t.injured.n) + ' people were hurt, compared with ' + num(t.injured.prior) + '.';
     else if (k !== 'greener' && big && big.d) body += ' Biggest change: ' + (/[A-Z]/.test(big.name.slice(1)) ? big.name : big.name.toLowerCase()) + ', from ' + num(big.p) + ' to ' + num(big.n) + '.';
     if (change(t.city)) body += ' All of DC: ' + change(t.city) + '.';
     return { head: head, body: body, size: pc };
   }
-  root.CHTopics = { T: T, moved: moved, line: M, story: story, wide: wide, change: change, pct: pct, num: num, esc: esc, day: day };
+  root.CHTopics = { T: T, moved: moved, line: M, over: over, upTo: upTo, when: when, story: story, wide: wide, change: change, pct: pct, num: num, esc: esc, day: day };
 })(window);

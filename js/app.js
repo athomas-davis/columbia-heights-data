@@ -1,7 +1,7 @@
 (function () {
   var cfg = CH_CFG, H = CHHouses, X = CHTopics, T = X.T, num = X.num, esc = X.esc, day = X.day, ORDER = CHData.TOPICS, PAGES = ORDER.concat(['dc-economy']);   // PAGES: the ten topics, then the page about all of DC
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var api = CHData.make(cfg), thisYear = new Date().getFullYear(), year = CHData.defaultYear(cfg), main = document.getElementById('main');
+  var api = CHData.make(cfg), newestYear = CHData.defaultYear(cfg), year = newestYear, main = document.getElementById('main');
   var S = {}, smds = null, busy = {};       // S[year] = { topics, errors, made }
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var get = function (k) { return S[year] && S[year].topics[k]; }, err = function (k) { return S[year] && S[year].errors && S[year].errors[k]; };
@@ -49,7 +49,7 @@
       var x = i * (w + gap), v = t && t.months[i];
       if (t && v == null) { out += '<path d="M' + x + ' ' + (base - 3) + 'h' + w + '" stroke="#1e2747" stroke-width="2" stroke-dasharray="4 5"/>'; continue; }
       var h = t ? Math.max(v * k, 14) : 120, now = i === last && !(t && t.whole);
-      out += '<g class="h' + (now ? ' now' : '') + '"' + (t ? ' tabindex="0" role="img" data-tip="' + esc(FULL[i] + (now ? ' so far' : '') + ': ' + num(v) + ' requests in ' + year + ', ' + num(t.before[i]) + ' in ' + (now ? 'all of ' + FULL[i] + ' ' : '') + (year - 1)) + '" aria-label="' + esc(FULL[i] + ', ' + num(v) + ' requests') + '"' : '') + (t ? ' style="animation-delay:' + i * 35 + 'ms"' : ' opacity=".35"') + '>' +
+      out += '<g class="h' + (now ? ' now' : '') + '"' + (t ? ' tabindex="0" role="img" data-tip="' + esc(FULL[i] + (!now ? '' : X.over(year) ? ' (through ' + X.upTo(t) + ')' : ' so far') + ': ' + num(v) + ' requests in ' + year + ', ' + num(t.before[i]) + ' in ' + (now ? 'all of ' + FULL[i] + ' ' : '') + (year - 1)) + '" aria-label="' + esc(FULL[i] + ', ' + num(v) + ' requests') + '"' : '') + (t ? ' style="animation-delay:' + i * 35 + 'ms"' : ' opacity=".35"') + '>' +
         H.house(H.KINDS[i], x, w, h, base, { fill: now ? '#d2553a' : '#fffaf0', stroke: '#1e2747', sw: 2.1, win: now ? '#f8c96f' : '#c9d3e6', winStroke: 1, door: now ? '#1e2747' : GLAZE[i % 3], roof: now ? '#b3432b' : GLAZE[i % 3], floor: 33 }) + '</g>';
     }
     if (t) {
@@ -57,7 +57,7 @@
       out += '<g pointer-events="none"><path d="' + d + '" fill="none" stroke="#f8c96f" stroke-width="9" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="#1e2747" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>' + pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5.5" fill="#fff" stroke="#1e2747" stroke-width="3"/>'; }).join('') + '</g>';
     }
     out += '<path d="M-2000 ' + base + 'H3000" stroke="#1e2747" stroke-width="3"/>';
-    return '<div class="key">' + (t ? '<span>Each house is a month of 311 requests in ' + year + '</span><span><i style="width:24px;height:4px;background:#1e2747;vertical-align:4px"></i>' + (year - 1) + '</span>' : '<span>' + (err('services') ? 'DC’s 311 records did not load' : 'Counting this year’s 311 requests') + '</span>') + '</div>' +
+    return '<div class="key">' + (t ? '<span>Each house is a month of 311 requests in ' + year + '</span><span><i style="width:24px;height:4px;background:#1e2747;vertical-align:4px"></i>' + (year - 1) + '</span>' : '<span>' + (err('services') ? 'DC’s 311 records did not load' : 'Counting ' + year + '’s 311 requests') + '</span>') + '</div>' +
       '<svg viewBox="0 48 ' + W + ' ' + (HT - 60) + '"' + (t ? ' class="grow"' : '') + ' role="group" aria-label="Monthly 311 requests drawn as rowhouses">' + out + '</svg>';
   }
   function months(t, o) {
@@ -175,7 +175,7 @@
     ['g', 'Street Safety dashboard', 'Where people get hurt, what protects them at each crossing, sidewalks, cameras, bike and bus lanes, and planned work.', 'https://streets.columbiaheightsdata.com/'],
     ['e', 'Neighborhood Profile', 'Who lives here, what they earn, what it costs to live here, and what has changed, from the Census.', 'https://community.columbiaheightsdata.com/'],
     ['f', 'Housing dashboard', 'Zoning maps, rents and sale prices, rent control, code violations, evictions, and affordable homes.', 'https://housing.columbiaheightsdata.com/'],
-    ['c', 'Neighborhood scorecard', 'Every measure on this site in one table, this year beside last year.', '#/scorecard']];
+    ['c', 'Neighborhood scorecard', 'Every measure on this site in one table, each year beside the one before.', '#/scorecard']];
   function boards() { return '<ul class="cards">' + BOARDS.map(function (b) { return '<li><a class="board" href="' + b[3] + '"><span class="pic">' + scene(b[0]) + '</span><span class="plate"><b>' + b[1] + '</b><span>' + b[2] + '</span></span></a></li>'; }).join('') + '</ul>'; }
 
   // ---- pages ----
@@ -191,7 +191,9 @@
   function circleFact(k) { var t = get(k); return t ? T[k].fact(t) : err(k) ? 'Not available right now' : '<span class="wait">Loading</span>'; }
   function round() { return smds ? map({ color: '#f7f0e4', stroke: '#1e2747', sw: 3, pick: pick, click: true }) : ''; }
   function people() { var c = get('community'); return c ? 'Columbia Heights is home to ' + num(c.people) + ' people in ' + num(c.homes) + ' homes, by the 2020 Census. Each of its ten Single Member Districts elects one Advisory Neighborhood Commissioner.' : 'Each of the ten Single Member Districts in Columbia Heights elects one Advisory Neighborhood Commissioner.'; }
-  function asof() { var t = get('services'); return t && t.whole ? 'All of ' + year + ' compared with all of ' + (year - 1) + '.' : year + ' so far, compared with the same dates in ' + (year - 1) + '. Bars are this year; the line is last year.'; }
+  // true once every dated topic covers its whole year. Their last records arrive at different times
+  function full() { var d = ORDER.map(get).filter(function (t) { return t && t.through; }); return d.length > 0 && d.every(function (t) { return t.whole; }); }
+  function asof() { return full() ? 'All of ' + year + ' compared with all of ' + (year - 1) + '.' : X.over(year) ? year + ' through the newest records DC has posted, compared with the same dates in ' + (year - 1) + '. Bars are ' + year + '; the line is ' + (year - 1) + '.' : year + ' so far, compared with the same dates in ' + (year - 1) + '. Bars are this year; the line is last year.'; }
   function news() {
     return ['safer', 'streets', 'cleaner', 'greener', 'services', 'housing'].map(function (k) {
       var t = get(k); if (!t) return '<li><a href="#/' + k + '"><span class="art" style="height:150px"></span><b class="wait">' + T[k].name + '</b><small>' + (err(k) ? 'DC’s records did not load. Try again in a few minutes.' : 'Loading') + '</small></a></li>';
@@ -200,7 +202,7 @@
     }).join('');
   }
   function yearPick() {
-    var o = ''; for (var y = thisYear; y >= cfg.firstYear; y--) o += '<option' + (y === year ? ' selected' : '') + '>' + y + '</option>';
+    var o = ''; for (var y = newestYear; y >= cfg.firstYear; y--) o += '<option' + (y === year ? ' selected' : '') + '>' + y + '</option>';
     return '<label>Year<select data-act="year">' + o + '</select></label>';
   }
   var span = function (t) { return t.whole ? 'All of ' + year + ' compared with all of ' + (year - 1) : 'January 1 through ' + day(t.through) + ', compared with the same dates in ' + (year - 1); };
@@ -218,9 +220,9 @@
     else if (c.page) h += c.page === 'health' ? healthPage(t) : homelessPage(t);
     else {
       h += '<div class="ctl">' + yearPick() + '<span>' + span(t) + '</span></div>';
-      h += '<div class="two"><div><p class="big"><strong>' + num(t.n) + '</strong> ' + c.unit[t.n === 1 ? 0 : 1] + (t.whole ? ' in ' + year : ' so far in ' + year) + '. ' + X.line(t, year) + '.</p>' + (t.city ? '<p class="wide">' + X.wide(k, t, year, (get('community') || {}).people) + '</p>' : '') + (c.see ? '<p class="wide">' + c.see + '</p>' : '') + '<div class="chart"><div class="legend"><span><i></i>' + year + '</span><span><i class="ln"></i>' + (year - 1) + '</span></div>' + months(t, { color: c.color }) + '</div></div>' +
+      h += '<div class="two"><div><p class="big"><strong>' + num(t.n) + '</strong> ' + c.unit[t.n === 1 ? 0 : 1] + ' ' + X.when(t, year) + '. ' + X.line(t, year) + '.</p>' + (t.city ? '<p class="wide">' + X.wide(k, t, year, (get('community') || {}).people) + '</p>' : '') + (c.see ? '<p class="wide">' + c.see + '</p>' : '') + '<div class="chart"><div class="legend"><span><i></i>' + year + '</span><span><i class="ln"></i>' + (year - 1) + '</span></div>' + months(t, { color: c.color }) + '</div></div>' +
         '<dl class="facts">' + c.facts(t, year).map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + (f[2] ? '<small>' + f[2] + '</small>' : '') + '</dd></div>'; }).join('') + '</dl></div>';
-      if (c.ontime && t.ontime && t.ontime.types.length) h += '<section class="block"><h2>Finished on time, by request type</h2><p>The ten types with the most due dates so far. A request is on time if DC closed it by the date it set.</p><div class="scroll"><table><thead><tr><th>Request type</th><th class="barc"></th><th class="num">On time</th><th class="num">A year earlier</th><th class="num">Requests due</th></tr></thead><tbody>' + t.ontime.types.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td class="barc"><span class="track"><span class="b" style="width:' + (r.met / r.due * 100).toFixed(1) + '%"></span></span></td><td class="num"><b>' + X.pct(r.met, r.due) + '</b></td><td class="num">' + (r.dueP >= 20 ? X.pct(r.metP, r.dueP) : 'Too few') + '</td><td class="num">' + num(r.due) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+      if (c.ontime && t.ontime && t.ontime.types.length) h += '<section class="block"><h2>Finished on time, by request type</h2><p>The ten types with the most due dates' + (X.over(year) ? '' : ' so far') + '. A request is on time if DC closed it by the date it set.</p><div class="scroll"><table><thead><tr><th>Request type</th><th class="barc"></th><th class="num">On time</th><th class="num">A year earlier</th><th class="num">Requests due</th></tr></thead><tbody>' + t.ontime.types.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td class="barc"><span class="track"><span class="b" style="width:' + (r.met / r.due * 100).toFixed(1) + '%"></span></span></td><td class="num"><b>' + X.pct(r.met, r.due) + '</b></td><td class="num">' + (r.dueP >= 20 ? X.pct(r.metP, r.dueP) : 'Too few') + '</td><td class="num">' + num(r.due) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
       if (k === 'greener') h += '<div id="parkmap"></div>';
       if ((t[c.parts || 'parts'] || []).length) h += '<section class="block"><h2>' + c.partsTitle + '</h2>' + table(t[c.parts || 'parts'], c.head, k) + '</section>';
       if (c.extra && (t[c.extra.key] || []).length) h += '<section class="block"><h2>' + c.extra.title + '</h2>' + (c.extra.note ? '<p>' + c.extra.note + '</p>' : '') + table(t[c.extra.key], c.extra.head, k, c.extra.single) + '</section>';
@@ -291,8 +293,8 @@
   }
   function pickPanel() {
     if (!pick) return note ? '<p class="found">' + note + '</p>' : '';
-    var rows = ['safer', 'streets', 'services', 'cleaner', 'greener', 'housing', 'economy'].map(function (k) { var t = get(k); return t && t.smd ? '<tr><td><a href="#/' + k + '">' + T[k].unit[1].charAt(0).toUpperCase() + T[k].unit[1].slice(1) + '</a></td><td class="num"><b>' + num(t.smd[pick] || 0) + '</b></td><td class="num">' + num(t.smdPrior[pick] || 0) + '</td></tr>' : ''; }).join(''), any = get('services');
-    return '<div class="found">' + (note ? '<p>' + note + '</p>' : '') + '<h3>District ' + pick + '</h3>' + rep(seats()[pick]) + (rows ? '<table><thead><tr><th>In this district</th><th class="num">' + year + '</th><th class="num">' + (any && any.whole ? year - 1 : 'Same dates, ' + (year - 1)) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') + '</div>';
+    var rows = ['safer', 'streets', 'services', 'cleaner', 'greener', 'housing', 'economy'].map(function (k) { var t = get(k); return t && t.smd ? '<tr><td><a href="#/' + k + '">' + T[k].unit[1].charAt(0).toUpperCase() + T[k].unit[1].slice(1) + '</a></td><td class="num"><b>' + num(t.smd[pick] || 0) + '</b></td><td class="num">' + num(t.smdPrior[pick] || 0) + '</td></tr>' : ''; }).join('');
+    return '<div class="found">' + (note ? '<p>' + note + '</p>' : '') + '<h3>District ' + pick + '</h3>' + rep(seats()[pick]) + (rows ? '<table><thead><tr><th>In this district</th><th class="num">' + year + '</th><th class="num">' + (full() ? year - 1 : 'Same dates, ' + (year - 1)) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') + '</div>';
   }
   function choose(id, n) { pick = id; note = n || ''; var e = $('[data-f="pick"]'); if (e) e.innerHTML = pickPanel(); paintMap(); }
   // DC's own address list says which district each address is in. The address goes to DC's server and nowhere else.
@@ -358,7 +360,7 @@
   function scorecard() {
     document.title = 'Scorecard | Columbia Heights Data';
     var any = get('services') || get('safer');
-    main.innerHTML = '<div class="wrap plain"><h1>Neighborhood scorecard</h1><p class="lead">Every measure on this site. Where DC keeps dates, this year is set beside the same dates last year. Where it only keeps a current list, you see today’s count.</p><div class="ctl" style="margin-top:16px">' + yearPick() + (any ? '<button class="btn" data-act="csv">Download the table</button>' : '') + '</div><div class="scroll"><table class="score"><thead><tr><th>Measure</th><th class="num">' + year + '</th><th class="num">' + (any && any.whole ? year - 1 : 'Same dates, ' + (year - 1)) + '</th><th class="num">Change</th><th class="num">All of DC</th></tr></thead>' + ORDER.map(function (k) {
+    main.innerHTML = '<div class="wrap plain"><h1>Neighborhood scorecard</h1><p class="lead">Every measure on this site. Where DC keeps dates, each year is set beside the same dates a year earlier. Where it only keeps a current list, you see today’s count.</p><div class="ctl" style="margin-top:16px">' + yearPick() + (any ? '<button class="btn" data-act="csv">Download the table</button>' : '') + '</div><div class="scroll"><table class="score"><thead><tr><th>Measure</th><th class="num">' + year + '</th><th class="num">' + (full() ? year - 1 : 'Same dates, ' + (year - 1)) + '</th><th class="num">Change</th><th class="num">All of DC</th></tr></thead>' + ORDER.map(function (k) {
       var t = get(k), h = '<tbody><tr><th colspan="5"><a href="#/' + k + '" style="color:' + T[k].color + '">' + T[k].name + '</a></th></tr>';
       if (!t) return h + '<tr><td colspan="5" class="wait">' + (err(k) ? 'DC’s records did not load.' : 'Loading') + '</td></tr></tbody>';
       return h + measures(k, t).map(function (m) {
@@ -376,7 +378,7 @@
       part('This site', [
         ask('Why does this site exist?', ['To make it easier to see how Columbia Heights is doing. DC publishes a lot of information, but it is spread across many agencies, and much of it covers the whole city or a whole ward.', 'This site picks out the records for our ten districts and puts them in one place, so neighbors, commissioners and agencies can start from the same numbers.']),
         ask('Who runs it?', ['This data hub is an initiative of ANC 1A. Commissioner <span translate="no">Anthony Thomas-Davis</span>, who represents District 1A06 and chairs the Commission’s planning committee, developed and maintains the site with Commission input and resident feedback. Most data come from DC agencies, but the agencies do not administer this site.']),
-        ask('What can I find here?', ['Facts and figures on ten parts of neighborhood life, from safety and housing to trees and health. Most topics set this year’s count beside last year’s, with a map of the ten districts and a comparison with all of DC where the records allow it. The <a href="#/scorecard">scorecard</a> puts every measure in one table. ' + 'These dashboards go further:',
+        ask('What can I find here?', ['Facts and figures on ten parts of neighborhood life, from safety and housing to trees and health. Most topics set each year’s count beside the one before, with a map of the ten districts and a comparison with all of DC where the records allow it. The <a href="#/scorecard">scorecard</a> puts every measure in one table. ' + 'These dashboards go further:',
           '<ul class="go">' + BOARDS.filter(function (b) { return b[0] !== 'c'; }).map(function (b) { return '<li><a href="' + b[3] + '">' + b[1] + '</a><span>' + b[2] + '</span></li>'; }).join('') + '</ul>']),
         ask('What counts as Columbia Heights?', ['The ten Single Member Districts of Advisory Neighborhood Commission 1A, using the lines in effect since 2023. A record belongs to the neighborhood if its map point falls inside those lines, or exactly on them.', 'Crime reports are the exception: MPD assigns each one to an ANC, and its label is used.'])
       ]) +
@@ -384,7 +386,7 @@
         ask('Where do these numbers come from?', ['Mostly from records DC agencies publish on <a href="https://opendata.dc.gov">Open Data DC</a>, counted for this neighborhood. The few figures that are estimates, or that DC adds up itself, are labeled on the page. Every source is listed at the bottom of this page.']),
         ask('How do you decide what to include?', ['A measure needs a public source that covers an area as small as Columbia Heights and gets updated. A few citywide figures, such as the yearly homelessness count, are here because no neighborhood figure exists. Those are labeled as covering all of DC. One page, <a href="#/dc-economy">DC’s economy</a>, is about the whole city on purpose, because jobs and the city budget shape what happens here.']),
         ask('How often are they updated?', [answer('How often'), '<p data-f="made">' + (s && s.made ? 'The figures you are looking at were counted on ' + day(s.made) + ' from DC’s live records.' : 'Figures are being counted now.') + '</p>']),
-        ask('How are two years compared?', ['During the year, each count runs from January 1 to the newest record DC has posted, and is set beside the same dates a year earlier. Each January the site stays on the year that just ended until February, because a few days is too little to compare.']),
+        ask('How are two years compared?', ['During the year, each count runs from January 1 to the newest record DC has posted, and is set beside the same dates a year earlier. Each January the site stays on the year that just ended until February, because a few days is too little to compare. DC posts the last records for that year days or weeks late, so each topic is compared only through its newest record until DC starts posting the new year.']),
         ask('How does the comparison with all of DC work?', ['Citywide changes use the same records and the same dates. Columbia Heights’ share of DC’s residents comes from the 2020 Census. For 311, a request counts as finished on time if DC closed it by the due date DC set.']),
         ask('If a number went up, does that mean things got worse?', [answer('If a number went up'), 'That is why this site does not mark changes as good or bad. Some speak for themselves, like more trees planted or more crashes, but many could go either way.']),
         ask('Why is a number different from one I saw somewhere else?', [answer('Why is a number different')]),

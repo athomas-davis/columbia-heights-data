@@ -104,7 +104,7 @@
       opt = opt || {};
       var out = [], size = 1000, off = 0;
       var p = { where: where || '1=1', outFields: fields, outSR: '4326', returnGeometry: opt.flat ? 'false' : 'true', geometryPrecision: 6, orderByFields: opt.order || 'OBJECTID', resultRecordCount: size };
-      if (!opt.everywhere) Object.assign(p, { geometry: box, geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' });
+      if (!opt.everywhere) Object.assign(p, { geometry: opt.pad ? wider(opt.pad) : box, geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' });
       var take = function (j) {
         (j.features || []).forEach(function (f) {
           var a = f.attributes, g = f.geometry || {};
@@ -122,6 +122,7 @@
         if (got.some(function (n) { return n < size; })) return out;
       }
     }
+    function wider(d) { return box.split(',').map(function (v, i) { return +v + (i < 2 ? -d : d); }).join(); }
     async function newest(layer, field) {
       // a few records dated in the future exist, so only look at dates up to now
       var j = await run(function () {
@@ -230,8 +231,16 @@
       return ks.slice(0, limit || 99).map(function (k) { return { name: names && names[k] || k, n: a[k] || 0, prior: b[k] || 0 }; });
     }
     var top = function (rs) { var m = 0, now = Date.now(); rs.forEach(function (r) { if (r.t && r.t <= now && r.t > m) m = r.t; }); return m; };
-    // a year that is over is compared whole; the current one only as far as its newest record
-    function throughFor(y, rs) { return Date.now() >= starts(y)[12] ? starts(y)[12] : (top(rs) || starts(y)[0]); }
+    // Each year is compared as far as its newest record. DC posts December's last records days or weeks late,
+    // so a year that just ended is called whole only once DC has posted something, anywhere in the city, from
+    // the next one. latest() gives the date of that newest record; if it can't be read, the year stays open.
+    async function throughFor(y, rs, latest) {
+      var end = starts(y)[12];
+      if (Date.now() >= starts(y + 1)[12] || Date.now() >= end && await latest().catch(function () { return 0; }) >= end) return end;
+      return Math.min(top(rs) || starts(y)[0], end - 1);
+    }
+    // for the records DC keeps in one layer per year
+    function nextYear(kind, field, y) { return function () { return once('next' + kind + y, async function () { return newest(await layerFor(kind, y + 1), field); }); }; }
 
     // MPD compares whole days, so run to the end of the newest day on record
     function wholeDay(t) { var D = 864e5, o = 5 * 36e5; return (t - o) % D === 0 ? t : Math.ceil((t - o) / D) * D + o - 1; }
@@ -298,11 +307,11 @@
 
     var topics = {
       services: async function (y) {
-        var r = await Promise.all([load.requests(y), load.requests(y - 1)]), s = series(r[0], r[1], y, throughFor(y, r[0]));
+        var r = await Promise.all([load.requests(y), load.requests(y - 1)]), s = series(r[0], r[1], y, await throughFor(y, r[0], nextYear('requests', 'ADDDATE', y)));
         s.out.parts = parts(s, 'k', null, 12); s.out.ontime = onTime(s, y);
         var far = await Promise.all([city(s, y, function (q) { return layerFor('requests', q); }, 'ADDDATE'), onTimeCity(s, y)]); s.out.ontime.city = far[1];
         // what is open today does not depend on the year being viewed: always this calendar year and last
-        var cy = new Date().getFullYear(), recent = y === cy ? r : await Promise.all([load.requests(cy).catch(function (e) { if (y === cy - 1) return []; throw e; }), load.requests(cy - 1)]);
+        var cy = new Date().getFullYear(), recent = y === cy ? r : await Promise.all([load.requests(cy).catch(function (e) { if (y === cy - 1 || Date.now() < starts(cy)[1]) return []; throw e; }), load.requests(cy - 1)]);
         var now = Date.now(), open = recent[0].concat(recent[1]).filter(function (q) {
           var t = String(q.s || '').toUpperCase(); return !/DUPLICATE|CANCEL|TRANSFER|CLOSED/.test(t) && /PROGRESS|OPEN|PENDING|NEW|^$/.test(t);
         });
@@ -312,7 +321,7 @@
       },
       cleaner: async function (y) {
         var group = {}; Object.keys(cfg.cleanup).forEach(function (g) { cfg.cleanup[g].forEach(function (c) { group[c] = g; }); });
-        var r = await Promise.all([load.requests(y), load.requests(y - 1)]), t = throughFor(y, r[0]), only = function (q) { return group[q.k]; };
+        var r = await Promise.all([load.requests(y), load.requests(y - 1)]), t = await throughFor(y, r[0], nextYear('requests', 'ADDDATE', y)), only = function (q) { return group[q.k]; };
         var s = series(r[0].filter(only), r[1].filter(only), y, t);
         s.out.parts = parts(s, function (q) { return group[q.k]; }); s.out.types = parts(s, 'k', null, 10);
         await city(s, y, function (q) { return layerFor('requests', q); }, 'ADDDATE', 'SERVICECODEDESCRIPTION IN (' + Object.keys(group).map(function (c) { return "'" + c + "'"; }).join() + ')');
@@ -320,7 +329,7 @@
         return s.out;
       },
       safer: async function (y) {
-        var r = await Promise.all([load.crime(y), load.crime(y - 1)]), s = series(r[0], r[1], y, wholeDay(throughFor(y, r[0])));
+        var r = await Promise.all([load.crime(y), load.crime(y - 1)]), s = series(r[0], r[1], y, wholeDay(await throughFor(y, r[0], nextYear('crime', 'REPORT_DAT', y))));
         var v = function (q) { return cfg.violent.indexOf(q.k) >= 0; };
         s.out.parts = parts(s, 'k', cfg.offenses);
         s.out.violent = { n: s.cur.filter(v).length, prior: s.old.filter(v).length }; s.out.property = { n: s.out.n - s.out.violent.n, prior: s.out.prior - s.out.violent.prior };
@@ -329,7 +338,7 @@
         return s.out;
       },
       streets: async function (y) {
-        var r = await Promise.all([load.crashes(y), load.crashes(y - 1), Date.now() >= starts(y)[12] ? starts(y)[12] : once('xmax', function () { return newest(cfg.layers.crashes, 'REPORTDATE'); })]);
+        var r = await Promise.all([load.crashes(y), load.crashes(y - 1), once('xmax', function () { return newest(cfg.layers.crashes, 'REPORTDATE'); })]);   // one layer for every year, so this is past the end of any year that is complete
         var s = series(r[0], r[1], y, wholeDay(r[2])), add = function (rs, k) { return rs.reduce(function (t, q) { return t + q[k]; }, 0); };
         var pair = function (k) { return { n: add(s.cur, k), prior: add(s.old, k) }; };
         s.out.hurt = [['People in vehicles', 'car'], ['People walking', 'ped'], ['People biking', 'bike'], ['Listed only as “other”', 'other']].map(function (a) { return Object.assign({ name: a[0] }, pair(a[1])); });
@@ -339,14 +348,14 @@
         await city(s, y, same(cfg.layers.crashes), 'REPORTDATE');
         s.out.dead = pair('dead'); s.out.major = pair('major');
         var x = await Promise.all([
-          static_('bike', function () { return rows(cfg.layers.bikeshare, '1=1', 'OBJECTID,NAME,CAPACITY'); }), static_('bus', function () { return rows(cfg.layers.bus, '1=1', 'OBJECTID'); }),
+          static_('bike', function () { return rows(cfg.layers.bikeshare, '1=1', 'OBJECTID,NAME,CAPACITY'); }), static_('bus', busStops, true),
           once('lanes', function () { return rows(cfg.layers.bikelanes, "ANC_ID='" + cfg.anc + "'", 'OBJECTID,STREETNAME,LENGTH', { flat: true, everywhere: true }); })]);
         s.out.stations = x[0].length; s.out.docks = x[0].reduce(function (t, q) { return t + (q.CAPACITY || 0); }, 0); s.out.bus = x[1].length;
         s.out.laneMiles = Math.round(x[2].reduce(function (t, q) { return t + (q.LENGTH || 0); }, 0) / 160.934) / 10;
         return s.out;
       },
       greener: async function (y) {
-        var r = await Promise.all([load.trees(), Date.now() >= starts(y)[12] ? starts(y)[12] : once('tmax', function () { return newest(cfg.layers.trees, 'DATE_PLANT'); }), canopy(), static_('parks', function () { return places('parks', 'NAME'); }, true)]);
+        var r = await Promise.all([load.trees(), once('tmax', function () { return newest(cfg.layers.trees, 'DATE_PLANT'); }), canopy(), static_('parks', function () { return places('parks', 'NAME'); }, true)]);
         var s = series(r[0].filter(function (t) { return t.t; }), r[0].filter(function (t) { return t.t; }), y, r[1]), standing = r[0].filter(function (t) { return t.st === 'Plant'; });
         await city(s, y, same(cfg.layers.trees), 'DATE_PLANT'); s.out.standing = standing.length; s.out.standingSmd = tally(standing, 'smd');
         s.out.parts = parts(s, 'k', null, 10);
@@ -357,7 +366,7 @@
       housing: async function (y) {
         var r = await Promise.all([load.permits(y), load.permits(y - 1), static_('aff', function () { return rows(cfg.layers.affordable, '1=1', 'OBJECTID,PROJECT_NAME,STATUS_PUBLIC,TOTAL_AFFORDABLE_UNITS,CONSTRUCTION_END_DATE,AFFORDABLE_UNITS_PRESERVED'); }),
           static_('vac', function () { return rows(cfg.layers.vacant, '1=1', 'OBJECTID,LAST_EDITED_DATE'); }), census()]);
-        var s = series(r[0], r[1], y, throughFor(y, r[0])), a = r[2], units = function (f) { return a.filter(f).reduce(function (t, q) { return t + (q.TOTAL_AFFORDABLE_UNITS || 0); }, 0); };
+        var s = series(r[0], r[1], y, await throughFor(y, r[0], nextYear('permits', 'ISSUE_DATE', y))), a = r[2], units = function (f) { return a.filter(f).reduce(function (t, q) { return t + (q.TOTAL_AFFORDABLE_UNITS || 0); }, 0); };
         s.out.parts = parts(s, 'k', { SUPPLEMENTAL: 'Plumbing, electrical and mechanical', CONSTRUCTION: 'Construction', 'POST CARD': 'Small jobs ("postcard" permits)', 'HOME OCCUPATION': 'Home businesses', 'SHOP DRAWING': 'Elevators and shop drawings' });
         await city(s, y, function (q) { return layerFor('permits', q); }, 'ISSUE_DATE');
         s.out.done = units(function (q) { return /^Completed/.test(q.STATUS_PUBLIC); }); s.out.building = units(function (q) { return q.STATUS_PUBLIC === 'Under Construction'; }); s.out.planned = units(function (q) { return q.STATUS_PUBLIC === 'Pipeline'; });
@@ -371,7 +380,7 @@
           static_('abc', function () { return rows(cfg.layers.liquor, '1=1', 'OBJECTID,TRADE_NAME,TYPE,STATUS'); })]);
         var rent = /^(Housing and Lodging|Short Term)/, biz = dedupe(r[0].map(place).map(function (q) { return { t: q.INITIALISSUEDATE, k: q.CATEGORYSERVICETYPE || 'Not listed', act: q.BUSINESSACTIVITY, smd: q.smd, id: q.CUSTOMERNUMBER, on: q.LICENSESTATUS === 'Active' }; }));
         var shops = biz.filter(function (q) { return !rent.test(q.k); }), active = shops.filter(function (q) { return q.on; });
-        var s = series(shops, shops, y, throughFor(y, shops));
+        var s = series(shops, shops, y, await throughFor(y, shops, function () { return once('lmax', function () { return newest(cfg.layers.licenses, 'INITIALISSUEDATE'); }); }));
         await city(s, y, same(cfg.layers.licenses), 'INITIALISSUEDATE', "CATEGORYSERVICETYPE NOT LIKE 'Housing and Lodging%' AND CATEGORYSERVICETYPE NOT LIKE 'Short Term%'");
         s.out.active = active.length; s.out.activeSmd = tally(active, 'smd'); s.out.rentals = biz.filter(function (q) { return q.on && rent.test(q.k); }).length;
         s.out.kinds = Object.entries(tally(active, 'k')).sort(function (a, b) { return b[1] - a[1]; }).map(function (e) { return { name: e[0], n: e[1] }; });
@@ -388,6 +397,11 @@
         return { people: c.people, homes: c.homes, places: keys.map(function (k, i) { return { kind: k[2], list: got[i] }; }) };
       }
     };
+    // Stops in use. Border streets are ours on both sides, the same 20 meters allowed for crashes and the same rule as the Street Safety dashboard.
+    async function busStops() {
+      var rs = await rows(cfg.layers.bus, "BSTP_OPS_TCD='PRS'", 'OBJECTID,BSTP_LON,BSTP_LAT', { flat: true, pad: 3e-4 });
+      return rs.filter(function (q) { return q.BSTP_LON && touching(q.BSTP_LON, q.BSTP_LAT).length; });
+    }
     // things that are counted as they stand today rather than by year
     function static_(key, fn, ready) { return once('s_' + key, async function () { var r = await fn(); return ready ? r : inside(r); }); }
     async function places(key, field) {
