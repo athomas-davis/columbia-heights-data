@@ -40,7 +40,7 @@ A front door to neighborhood data for Columbia Heights: ten topics, mostly count
 - A record is in the neighborhood if its point is inside, or on the edge of, the ten ANC 1A districts. Crime uses MPD's own ANC label. Business licenses use DC's ANC label. Bike lanes use DDOT's.
 - Totals are added up from downloaded records. DC's server can count inside an outline, but it gave three different answers to the same crime question.
 - Each year is compared with the same dates a year earlier, up to the newest record posted.
-- "All of DC" uses the same records and dates, without the neighborhood outline.
+- "All of DC" uses the same records and dates, without the neighborhood outline. If the city's count, the CDC estimates or the Street Safety figures do not arrive whole, `keepGood` in `js/data.js` keeps the last good ones, and keeps both sides of a comparison to the same dates.
 - A 311 request is on time if DC closed it by the due date DC set. Duplicates, canceled and transferred requests are left out.
 - Adult health figures are CDC PLACES estimates by census tract, weighted by how much of each tract's population lives inside the neighborhood.
 - In January the site stays on the year just ended, and the new year is not offered until February (`newYearStarts` in `js/config.js`). Each topic for the year that ended is compared through its newest record, and counts as a whole year once DC has posted a record, anywhere in the city, from the new one.

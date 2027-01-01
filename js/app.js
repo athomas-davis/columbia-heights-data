@@ -31,7 +31,7 @@
       smds = (await api.start()).map(function (s) { return { id: s.id, feature: s.feature }; });
       if (y === year) paintMap();
       await api.build(y, function (k, v, e) {
-        v = CHData.keepEstimates(cfg, k, v, had && had.topics[k]);
+        v = CHData.keepGood(cfg, k, v, had && had.topics[k]);
         // a topic that failed keeps its older figures, if there are any
         if (v) { next.topics[k] = v; if (had) had.topics[k] = v; } else { next.errors[k] = e; if (had && had.topics[k]) next.topics[k] = had.topics[k]; }
         if (y === year) fill(k);

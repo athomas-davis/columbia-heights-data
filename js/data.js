@@ -272,7 +272,7 @@
           return { name: k, due: p.length, met: p.filter(met).length, dueP: q.length, metP: q.filter(met).length }; }) };
     }
     async function onTimeCity(s, y) {   // slow for DC's server, so only the daily job asks
-      if (!cfg.slow) return null;
+      if (!cfg.slow) return undefined;
       try {
         var w = spans(y, s), out = [];
         for (var i = 0; i < 2; i++) {
@@ -451,15 +451,46 @@
     }
     return { start: start, build: build, topic: async function (k, y) { await start(); return topics[k](y); } };
   }
-  // CDC's estimates come out once a year. If they don't arrive, or arrive with measures missing, the last
-  // good set stays as a whole, with its own survey year, and no blank replaces it.
-  function keepEstimates(cfg, k, now, last) {
-    if (!now || !cfg.estimates[k]) return now;
-    var names = cfg.estimates[k].map(function (m) { return m[1]; }), good = function (t) { return (t && Array.isArray(t.est) ? t.est : []).filter(function (m) { return names.indexOf(m.name) >= 0 && typeof m.here === 'number' && typeof m.dc === 'number' && isFinite(m.here) && isFinite(m.dc); }); };
-    var fresh = good(now), old = good(last), all = old.every(function (o) { return fresh.some(function (f) { return f.name === o.name; }); }), est = all ? fresh : old;
-    return Object.assign({}, now, { est: est.length ? est : null });
+  // ---- when a source fails ----
+  // now: a topic just counted. last: the same topic and year as last saved. Anything that did not arrive, or
+  // arrived unusable, is taken from the last good copy, so no blank replaces it. note(what) is told each time.
+  var real = function (a) { return a.every(function (v) { return typeof v === 'number' && isFinite(v) && v >= 0; }); };
+  // the city's counts include the neighborhood's, so they can't be smaller
+  function cityOk(t) { var c = t && t.city; return !!c && real([c.n, c.prior]) && c.n >= t.n && c.prior >= t.prior; }
+  function onTimeOk(t) { var o = t && t.ontime, c = o && o.city; return !!c && real([c.due, c.met, c.dueP, c.metP]) && c.due >= o.due && c.met >= o.met && c.dueP >= o.dueP && c.metP >= o.metP; }
+  function streetsOk(s) {
+    return !!s && real([s.first, s.signals, s.head, s.audible, s.walkBad, s.cameras, s.live, s.humps, s.work, s.open]) && s.signals > 0 && Array.isArray(s.busStreets) && s.busStreets.length > 0 &&
+      Array.isArray(s.top) && s.top.length > 0 && s.top.every(function (r) { return r && r.name && real([r.hurt, r.walk, r.bike]) && Array.isArray(r.smd); });
+  }
+  // everything in a topic that covers January 1 through its newest record. The rest is a count of what is there today.
+  var DATED = ['n', 'prior', 'months', 'before', 'through', 'whole', 'smd', 'smdPrior', 'city', 'parts', 'types', 'ontime', 'violent', 'property', 'block', 'hurt', 'injured', 'dead', 'major'];
+  function keepGood(cfg, k, now, last, note) {
+    if (!now) return now;
+    var out = Object.assign({}, now), told = note || function () {};
+    if (cfg.estimates[k]) {   // CDC's come as a set with one survey year, so the set is never mixed
+      var names = cfg.estimates[k].map(function (m) { return m[1]; }), good = function (t) { return (t && Array.isArray(t.est) ? t.est : []).filter(function (m) { return names.indexOf(m.name) >= 0 && real([m.here, m.dc]); }); };
+      var fresh = good(now), old = good(last), all = old.every(function (o) { return fresh.some(function (f) { return f.name === o.name; }); }), est = all ? fresh : old;
+      out.est = est.length ? est : null; if (!all) told('CDC estimates');
+    }
+    if ('city' in now) {
+      // on-time shares for the city are only asked for by the daily job; undefined means nobody asked
+      var noCity = !cityOk(now), noShare = !!now.ontime && now.ontime.city !== undefined && !onTimeOk(now);
+      if (noCity) out.city = null;
+      if (noShare) out.ontime = Object.assign({}, now.ontime, { city: null });
+      if ((noCity || onTimeOk(last) && noShare) && cityOk(last) && last.city.prior > 0) {
+        if (last.through === now.through && last.whole === now.whole) {   // the same dates, so the city's last figures still fit
+          if (noCity) out.city = last.city;
+          if (noShare && onTimeOk(last)) out.ontime.city = last.ontime.city;
+        } else DATED.forEach(function (f) { if (f in last) out[f] = last[f]; });   // other dates: keep both sides of the comparison as they were
+        told('all of DC');
+      }
+    }
+    if (k === 'streets' && !streetsOk(now.safety)) {
+      if (last && streetsOk(last.safety)) { out.safety = last.safety; told('Street Safety dashboard'); } else delete out.safety;
+    }
+    return out;
   }
   function defaultYear(cfg, now) { now = now || new Date(); var y = now.getFullYear(); return now.getMonth() + 1 < cfg.newYearStarts ? y - 1 : y; }
-  var api = { make: make, defaultYear: defaultYear, keepEstimates: keepEstimates, locator: locator, getJson: getJson, TOPICS: ['safer', 'streets', 'cleaner', 'greener', 'services', 'housing', 'economy', 'health', 'homeless', 'community'] };
+  var api = { make: make, defaultYear: defaultYear, keepGood: keepGood, locator: locator, getJson: getJson, TOPICS: ['safer', 'streets', 'cleaner', 'greener', 'services', 'housing', 'economy', 'health', 'homeless', 'community'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CHData = api;
 })(typeof window !== 'undefined' ? window : globalThis);
